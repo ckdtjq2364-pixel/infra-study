@@ -9,7 +9,7 @@
 |---|---|
 | 유랑인의 리눅스 기초 (2강~) | 파일·디렉터리, 권한, 프로세스, 패키지 |
 | IT기초탄탄 | 서버 운영 기초 개념 정리 |
-| JSLinux (bellard.org/jslinux) | 브라우저에서 바로 명령어 연습 |
+|  Killercoda Ubuntu 24.04 Playground (`root` 계정) | 브라우저에서 바로 명령어 연습 |
 
 ## 기록 형식
 

@@ -75,10 +75,13 @@
 - 와일드카드는 주로 'rm *.xml'이나 'ls *.xml'처럼 다른 명령어와 조합해서 쓰인다
 
 **내일 사지방 실습 체크** — 오늘은 시간상 못 했으니 JSLinux에서 `pwd`, `ls -al`, `mkdir`, `touch`, `mv`, `rm` 6개 명령어를 직접 쳐 보기
+
 ### 2026-12-09 — 🐧 유랑인 리눅스 기초 2강 실습 정리
 
 - **강의 출처:** [유랑인 - 리눅스 기초 강의 02 | 파일과 폴더 다루기](http://www.youtube.com/watch?v=py5MMlTKPs8)
 - **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정)
+
+- ---
 
 ## 1. 핵심 개념 요약
 

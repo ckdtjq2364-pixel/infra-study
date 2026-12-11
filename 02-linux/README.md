@@ -160,3 +160,30 @@
 | **목적지 누락** | `mv study`, `cp -r study` 입력 시 `missing destination file operand` 발생 | `mv`, `cp`는 원본과 목적지 두 인자가 필요하므로 대상 경로를 함께 지정 |
 | **상대 경로(`../`) 실수** | `~/study`에서 `mv memo.bak ../backup` 실행 후 `~/study/backup`에 파일 미표시 | 한 단계 위(`~`)로 이동하면서 당시 `~/backup` 폴더가 없어 `memo.bak`이 **`~/backup` 파일**로 이름 변경됨. `~`에서 `mv backup memo.bak`으로 되돌린 뒤 `mv memo.bak study/backup/`로 이동 |
 | **디렉터리 삭제 위치** | `rm -r study_copy` 실행 전 현재 위치 확인 필요 | `study_copy` 내부가 아닌 상위 폴더(`~`)로 나온 뒤 `rm -r study_copy` 실행 |
+
+
+### 2026-12-11(저녁시간) - 🐧 12-09 복습 변형 실습(클로드가 짜준 실습 미션 1~4단계)
+
+- **환경:** Killercoda Ubuntu 24.04 (`root`, 기본 홈 `~` = `/root`)
+- **핵심 명령어:** `cd`, `mkdir -p`, `touch`, `ls`, `ls -al`, `ls -l`, `cp`, `cp -r`, `mv`, `rmdir`, `rm`, `rm -r`, 와일드카드(`*`), `echo ... >`, `cat`
+
+#### 실습 진행 요약
+1. **미션 1 (`../` 복사 & 목적지 `/` 방어 실험)**
+   - `mkdir -p lab/src lab/dst`로 중첩 폴더 생성 후 `~/lab/src`에서 `app.cfg`, 숨김 파일 `.env` 생성 및 `cp app.cfg .env ../dst/` 복사
+   - `ls ../dst`와 `ls -al ../dst` 비교로 숨김 파일(`.env`) 표시 차이 확인
+   - **함정 실험:** 폴더가 없는 `../nodir`에 `cp app.cfg ../nodir` 실행 시 파일(`-`)로 생성되는 현상 확인 후 `rm ../nodir`로 정리, 이후 `cp app.cfg ../nodir/`처럼 슬래시(`/`)를 붙여 폴더 부재 에러(`Not a directory`)를 유도하며 오생성 방지 확인
+2. **미션 2 (내용 작성 & 이동하며 이름 변경)**
+   - `~/lab/src/notes.txt` 생성 후 `mv lab/src/notes.txt lab/dst/notes_old.txt`로 이동 및 이름 변경
+   - `cat`으로 내용 유지 확인, `ls lab/src/notes.txt`로 원본 위치에서 이동 완료 확인
+3. **미션 3 (절대경로 복사 & 대소문자 / `rmdir` 검증)**
+   - `/tmp`에서 `cp -r /root/lab /root/lab_v2` 실행 및 `/root/lab_v2/dst` 하위 파일 복사 확인
+   - `~`에서 `mkdir Log log` 생성 후 `Log/err.log` 배치, `rmdir Log log` 실행 시 빈 폴더 `log`만 삭제되고 파일이 있는 `Log`는 `Directory not empty` 에러 발생 확인 후 `rm -r Log`로 정리
+4. **미션 4 (와일드카드 삭제 & 전체 정리)**
+   - `~/lab_v2`에서 `temp_1.tmp`, `temp_2.tmp`, `keep.txt` 생성 후 `ls temp_*`로 대상 선확인 및 `rm temp_*` 실행(`keep.txt` 보존 확인)
+   - `cd ~` 이동 후 `rm -r lab lab_v2`로 실습 디렉터리 전체 삭제 및 `ls -al`로 원상복구 확인
+
+#### 트러블슈팅 및 핵심 인사이트
+- **목적지 `/` 습관:** 대상 디렉터리가 없을 때 슬래시(`/`) 없이 복사·이동하면 의도치 않은 파일로 생성될 수 있으므로, 디렉터리 목적지 끝에 `/`를 붙여 실수를 조기에 차단한다.
+- **`rmdir` vs `rm -r`:** `rmdir`은 빈 디렉터리만 지울 수 있으며, 내부 파일·하위 디렉터리가 있으면 `rm -r`을 사용한다.
+- **와일드카드(`*`) 안전 실행:** `rm`으로 패턴 삭제를 하기 전 `ls`로 실제 매칭되는 대상을 먼저 확인한 뒤 실행한다.
+- **오타 점검:** `-al` 옵션과 경로 사이 띄어쓰기 누락(`ls -al/dst`)이나 잘못된 문자 입력 시 셸 에러 메시지를 읽고 명령어를 바로잡는다.

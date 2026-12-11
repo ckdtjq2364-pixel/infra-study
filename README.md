@@ -36,6 +36,7 @@ infra-study/
 
 - `01-network/day01-04.md` — Day 1~4 학습 요약
 - `01-network/day05.md` — Day 5 학습 요약 (방화벽 · 인바운드/아웃바운드 · 최소 권한)
+- `01-network/day06.md` — Day 6 학습 요약 (DNS · 도메인 이름 해석 · TTL)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 실습 일지 (2026-12-08~)
 - `03-python/README.md` — 파이썬 치트시트 템플릿
 
@@ -61,6 +62,7 @@ infra-study/
 | 3 | 2026-12-07 | 라우팅 · NAT | ✅ |
 | 4 | 2026-12-08 | TCP vs UDP · ALB/NLB | ✅ |
 | 5 | 2026-12-09 | 방화벽 · 인바운드/아웃바운드 · 최소 권한 | ✅ |
+| 6 | 2026-12-10 | DNS · 도메인 해석 · TTL | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

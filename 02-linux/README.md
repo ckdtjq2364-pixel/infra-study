@@ -136,3 +136,27 @@
 - **해결:**
   1. `cp`는 `cp [원본] [복사할 위치/이름]` 형태로 두 개의 인자를 모두 지정하고, 폴더 복사 시 `cp -r` 사용.
   2. `cd`는 디렉터리 전용 명령어이므로 파일에는 사용할 수 없음을 확인.
+
+---
+
+### 2026-12-11 (점심시간) - 🐧 리눅스 기초 02 복습 실습 (미션 1~4 완주)
+
+- **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정, 기본 홈 `/root` = `~`)
+- **복습 범위:** 디렉터리/파일 생성(`mkdir`, `touch`), 숨김 파일 조회(`ls -al`), 이동·이름 변경(`mv`), 폴더 복사(`cp -r`), 와일드카드 삭제(`rm *log`), 폴더 삭제(`rm -r`)
+
+#### 1. 미션별 수행 요약
+
+- **미션 1 · 폴더/파일 세팅 및 숨김 파일 확인:** `~`에서 `mkdir study` → `cd study`로 이동한 뒤 `touch memo.txt`, `touch .secret` 생성. `ls -al`로 숨김 파일(`.secret`) 포함 여부를 확인하고, `ls`와 비교해 숨김 파일이 숨겨지는 차이를 확인.
+- **미션 2 · 이름 바꾸기와 이동:** `mkdir study/backup` 생성 후 `memo.txt`를 `memo.bak`으로 변경 및 `~/study/backup`으로 이동. `cd study` → `cd backup` → `ls -al`로 `memo.bak` 위치 확인.
+- **미션 3 · 폴더 통째로 복사하기:** `~`에서 `cp -r study study_copy`로 디렉터리와 하위 항목을 복사한 뒤, `study_copy/backup` 내부 `ls -al`로 `memo.bak` 포함 확인.
+- **미션 4 · 와일드카드 삭제 및 폴더 정리:** `~/study_copy/backup`에서 `touch a.log b.log c.txt` 생성 후 `rm *log`로 `.log` 파일만 일괄 삭제(`c.txt`, `memo.bak` 유지 확인). `~`로 나온 뒤 `rm -r study_copy`로 복사 폴더를 통째로 지우고 `ls -al`로 제거 확인.
+
+---
+
+#### 2. 오늘 겪은 트러블슈팅 요약
+
+| 구분 | 발생 상황 | 원인 및 해결 방법 |
+| :--- | :--- | :--- |
+| **목적지 누락** | `mv study`, `cp -r study` 입력 시 `missing destination file operand` 발생 | `mv`, `cp`는 원본과 목적지 두 인자가 필요하므로 대상 경로를 함께 지정 |
+| **상대 경로(`../`) 실수** | `~/study`에서 `mv memo.bak ../backup` 실행 후 `~/study/backup`에 파일 미표시 | 한 단계 위(`~`)로 이동하면서 당시 `~/backup` 폴더가 없어 `memo.bak`이 **`~/backup` 파일**로 이름 변경됨. `~`에서 `mv backup memo.bak`으로 되돌린 뒤 `mv memo.bak study/backup/`로 이동 |
+| **디렉터리 삭제 위치** | `rm -r study_copy` 실행 전 현재 위치 확인 필요 | `study_copy` 내부가 아닌 상위 폴더(`~`)로 나온 뒤 `rm -r study_copy` 실행 |

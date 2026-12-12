@@ -260,3 +260,35 @@
 
 > 지우기 전에는 `ls`로 먼저 확인하고, 경로 맨 앞의 `/`와 기호 개수(`>` vs `>>`) 한 글자가 결과를 완전히 바꾼다.
 
+### 2026-12-12 - 🐧 (연등) 유랑인 리눅스 기초 강의 03 (`cp`, `sudo`)
+
+- **`cp` 인자 규칙:** 인자가 여럿일 때 **맨 마지막 인자가 목적지**, 앞부분이 복사할 원본(`cp /etc/*.conf ./etc2`)
+- **권한 차이(`root` vs 일반 계정):** 일반 계정은 일부 시스템 파일 복사 시 `Permission denied` 발생 → `sudo`로 관리자 권한 실행. Killercoda는 `root`라 오류 없이 바로 복사됨
+- **정리:** `rm -rf *`로 현재 위치 전체 삭제 시 경로 꼭 확인 (`pwd`)
+
+### 트러블슈팅
+- **`cp /etc/*.conf etc ./etc2` → `cannot stat 'etc'`:** 중간에 `etc`를 한 번 더 넣어 원본 파일로 인식됨. 불필요한 인자 빼고 `cp /etc/*.conf ./etc2`로 실행
+- **영상과 달리 `Permission denied` 미발생:** 영상은 일반 계정(`yurangin`)이라 읽기 권한 없는 파일에서 막히고 `sudo`를 쓰지만, 실습 환경은 `root`라 권한 제한이 걸리지 않음
+- **`ls -/etc2` → `invalid option -- '/'`:** `-` 뒤에 경로가 붙어 옵션으로 해석됨. `ls ~/etc2`처럼 `-` 없이 입력[cite: 2, 3, 4, 5, 6]
+
+### 2026-12-12 - 🐧 (연등) 유랑인 리눅스 기초 강의 04 (리눅스에서 업데이트, 설치, 삭제 하는 법 | rpm과 yum 대신에 dnf를 쓰는 이유)
+- **환경 차이 (`dnf` vs `apt`):** 강의는 RHEL/Rocky 계열의 `dnf`를 기준으로 설명하지만, 실습 환경은 Ubuntu 24.04이므로 `dnf`가 아닌 `apt`를 사용함
+- **설치 방식 변천사:** 소스 컴파일(빌드 도구·보안 부담) → RPM(단일 패키지 설치/삭제, 다중 종속성 자동 해결 한계) → yum(종속성 자동 해결) → dnf/apt(RHEL 계열 `dnf` vs Debian/Ubuntu 계열 `apt`, 모듈러 방식으로 다중 버전 관리 지원)
+
+- **핵심 개념:**
+  - **종속성(Dependency):** 패키지 실행·설치에 함께 필요한 다른 패키지·라이브러리 관계 (`nginx` 설치 시 `nginx-common` 등 동반 설치)
+  - **모듈러 방식:** 같은 패키지라도 여러 버전·스트림을 환경에 맞게 선택·관리할 수 있는 구조
+  - **환경 차이:** 강의는 `dnf` 기준, 실습(Ubuntu 24.04)은 `apt` 기준. 실습은 `root` 계정이라 바로 실행되지만, 운영 환경에서는 실수·장애 방지를 위해 일반 계정에서 `sudo`를 붙여 권한을 올림
+- **주요 명령어 (`Ubuntu` 기준):**
+  - `apt list --installed` / `apt list --installed | grep <검색어>`: 설치된 패키지 조회 및 파이프(`|`)로 키워드 필터링
+  - `apt info <패키지명>`: 패키지 상세 정보 확인 (`sudo`, `systemd` 등 대상 패키지명 필수)
+  - `apt update`: 전체 패키지 목록 최신화 (인자 없이 실행)
+  - `apt install nginx` vs `apt install nginx -y` (또는 `apt install -y nginx`): `-y` 생략 시 `[Y/n]` 확인 후 진행, `-y` 포함 시 자동 승인
+  - `apt remove nginx` / `apt autoremove`: 패키지 제거 및 더 이상 쓰지 않는 종속성 정리
+
+### 트러블슈팅
+- **`WARNING: apt does not have a stable CLI interface...`:** 치명적 오류가 아니라 스크립트 자동화 시 출력 형식 변경 주의 안내 문구. 결과 목록이 나왔다면 정상 동작
+- **`apt info` 입력 시 `E: No packages found`:** 조회할 패키지 이름을 빠뜨려서 발생 (`apt info sudo`처럼 이름 지정)
+- **`apt update sudo` 입력 시 `E: The update command takes no arguments`:** `apt update`는 전체 목록 갱신 명령이라 패키지 인자를 받지 않음
+- **오타 및 명령어 실수:**
+  - `sudo remove nginx`: `apt` 누락으로 `remove` 명령어 미인식 (`sudo apt remove nginx`로 입력)

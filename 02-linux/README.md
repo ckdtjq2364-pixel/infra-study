@@ -45,6 +45,7 @@
 |---|---|---|
 | `pwd` | 현재 경로 | `pwd` |
 | `ls` | 목록 보기 | `ls -al`, `ls -lh` |
+| `tree` | 디렉터리 구조 계층 출력 | `tree conf_bak` |
 | `cd` | 이동 | `cd /var/log` |
 | `cp` / `mv` / `rm` | 복사 / 이동 / 삭제 | `cp -r dir1 dir2` |
 | `cat` / `less` | 파일 내용 보기 | `less /var/log/syslog` |
@@ -55,6 +56,7 @@
 | `journalctl` | 시스템 로그 조회 | `journalctl -u nginx -f` |
 | `tail` | 로그 실시간 추적 | `tail -f access.log` |
 | `systemctl` | 서비스 관리 | `systemctl status nginx` |
+| `apt` | 패키지 관리 (갱신·조회·설치·삭제) | `apt update`, `apt install -y pkg`, `apt autoremove -y` |
 
 > ⚠️ `rm -rf` 는 되돌릴 수 없습니다. 경로를 두 번 확인하는 습관부터.
 

@@ -302,3 +302,57 @@
 - **`apt update sudo` 입력 시 `E: The update command takes no arguments`:** `apt update`는 전체 목록 갱신 명령이라 패키지 인자를 받지 않음
 - **오타 및 명령어 실수:**
   - `sudo remove nginx`: `apt` 누락으로 `remove` 명령어 미인식 (`sudo apt remove nginx`로 입력)
+
+---
+
+### 2026-12-13 — 🐧 유랑인 리눅스 기초 3·4강 복습 실습 (`cp`, `sudo`, `apt`)
+
+- **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정, 홈 `/root` = `~`)
+- **복습 범위:** 3강 다중 인자 `cp`와 계정 권한(`root` vs 일반 계정, `sudo`), 4강 `apt` 목록 갱신·조회·설치·삭제·정리 흐름(`tree` 실습)
+
+#### 1. 핵심 개념 요약
+
+- **프롬프트 읽는 법:** `root@ubuntu:~$`의 `@` 앞 `root`는 최고 관리자 계정이다. `~`는 그 계정의 홈(`/root`).
+- **계정과 권한:** `root` 계정에서는 일반 계정에 비해 `Permission denied`가 덜 발생한다. 일반 계정은 관리자 권한이 필요한 작업을 할 때 `sudo`를 붙여 권한을 올려서 실행한다.
+- **`cp` 다중 인자 규칙(3강 복습):** 원본이 여럿이면 **맨 마지막 인자가 목적지**다. `~/conf_bak`을 만들고 `/etc` 아래 `.conf` 파일들을 한 번에 복사한 뒤 `ls -l`로 결과를 확인했다.
+- **패키지 관리 흐름:** 목록 갱신 → 패키지 검색/상태 확인 → 상세 정보 조회 → 설치 → 폴더 구조 출력 → 삭제(`-y`로 확인 프롬프트 생략) → 불필요 자동 설치 패키지 정리 순서로 진행했다.
+- **`-y` 옵션:** `[Y/n]` 확인 프롬프트 없이 바로 진행한다.
+- **`tree`는 독립 명령어:** 디렉터리와 파일 구조를 계층 형태로 출력하는 명령어이며, `ls`의 옵션이 아니다.
+
+#### 2. 명령어 정리
+
+| 분류 | 명령어 | 설명 및 주요 옵션 | 사용 예시 |
+| :--- | :--- | :--- | :--- |
+| **복사 준비** | `mkdir [폴더명]` | 디렉터리 생성 | `mkdir ~/conf_bak` |
+| **복사 (3강)** | `cp [원본 ...] [목적지]` | 원본 여러 개를 한 번에 복사. 목적지는 맨 마지막 인자 | `cp /etc/*.conf ~/conf_bak/` |
+| **확인** | `ls -l [경로]` | 권한·크기·시간까지 상세 목록 조회 (`-l`과 경로 사이 띄어쓰기) | `ls -l ~/conf_bak` |
+| **목록 갱신** | `apt update` | 전체 패키지 목록 최신화. 뒤에 패키지 이름을 붙이지 않음 | `apt update` |
+| **설치 여부 확인** | `apt list --installed \| grep [검색어]` | 설치된 패키지 목록을 파이프(`\|`)로 필터링 | `apt list --installed \| grep tree` |
+| **정보 조회** | `apt info [패키지명]` | 패키지 상세 정보 확인 (패키지명 필수) | `apt info tree` |
+| **설치** | `apt install [패키지명]` | 패키지 설치 (`-y`를 붙이면 확인 없이 진행) | `apt install tree` |
+| **구조 출력** | `tree [경로]` | 디렉터리·파일 구조를 계층으로 출력 (`ls` 옵션이 아닌 독립 명령어) | `tree conf_bak` |
+| **삭제** | `apt remove -y [패키지명]` | 패키지 제거, `-y`로 확인 프롬프트 생략 | `apt remove -y tree` |
+| **종속성 정리** | `apt autoremove -y` | 더 이상 쓰지 않는 자동 설치 패키지 정리 | `apt autoremove -y` |
+| **폴더 정리** | `rm -r [폴더명]` | 하위 항목까지 폴더 통째로 삭제 | `rm -r ~/conf_bak` |
+
+#### 3. 트러블슈팅
+
+##### ① `apt install`만 입력 — 아무 동작도 하지 않음
+- **상황:** `apt install`까지만 입력했더니 설치가 진행되지 않고 다음 프롬프트로 넘어감.
+- **원인:** 설치할 패키지 이름을 지정하지 않아 대상이 없음.
+- **해결:** `apt install tree`처럼 설치할 패키지명을 함께 입력.
+
+##### ② `apt installed` — `Invalid operation installed`
+- **상황:** 설치된 패키지를 확인하려고 `apt installed`를 입력했더니 `E: Invalid operation installed` 에러 발생.
+- **원인:** `installed`는 `apt`의 하위 명령이 아니라서 하위 명령 자리에서 인식되지 않음.
+- **해결:** `apt install tree`로 정상 설치. 설치 여부 조회는 `--installed` 옵션을 쓰는 `apt list --installed \| grep tree`로 확인.
+
+##### ③ `ls -tree conf_bak/*.conf` — `invalid option -- 'e'`
+- **상황:** `ls -tree conf_bak/*.conf`를 입력했더니 `ls: invalid option -- 'e'` 에러 발생.
+- **원인:** `tree`를 `ls`의 옵션처럼 붙여서 `-t`, `-r`, `-e`, `-e`가 옵션 글자로 하나씩 해석됨.
+- **해결:** `tree`는 옵션이 아닌 독립 명령어이므로 `tree conf_bak`으로 실행해 정상 출력.
+
+##### ④ `tree` 삭제 후 남은 자동 설치 패키지 (`squashfs-tools`)
+- **상황:** `apt remove -y tree`로 삭제한 뒤, 더 이상 필요 없는 자동 설치 패키지로 `squashfs-tools`가 남아 있다는 안내가 나옴.
+- **원인:** 패키지를 지워도 함께 설치된 종속성 패키지는 자동으로 지워지지 않음.
+- **해결:** `apt autoremove -y`로 잔여 자동 설치 패키지까지 정리.

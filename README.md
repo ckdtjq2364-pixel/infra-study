@@ -39,6 +39,7 @@ infra-study/
 - `01-network/day06.md` — Day 6 학습 요약 (DNS · 도메인 이름 해석 · TTL)
 - `01-network/day07.md` — Day 7 학습 요약 (HTTP vs HTTPS · TLS 핸드셰이크 · 게임 API 보안)
 - `01-network/day08.md` — Day 8 학습 요약 (로드밸런서 · ALB vs NLB · 게임 서버 트래픽 분산)
+- `01-network/day09.md` — Day 9 학습 요약 (MAC 주소 · ARP · L2 스위치 vs L3 라우터)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 실습 일지 (2026-12-08~)
 - `03-python/README.md` — 파이썬 치트시트 템플릿
 
@@ -67,6 +68,7 @@ infra-study/
 | 6 | 2026-12-10 | DNS · 도메인 해석 · TTL | ✅ |
 | 7 | 2026-12-11 | HTTP vs HTTPS · TLS 핸드셰이크 · 게임 API 보안 | ✅ |
 | 8 | 2026-12-12 | 로드밸런서 · ALB(L7) vs NLB(L4) · 게임 서버 트래픽 분산 | ✅ |
+| 9 | 2026-12-13 | MAC 주소 · ARP · L2 스위치 vs L3 라우터 | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

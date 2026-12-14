@@ -358,3 +358,55 @@
 - **상황:** `apt remove -y tree`로 삭제한 뒤, 더 이상 필요 없는 자동 설치 패키지로 `squashfs-tools`가 남아 있다는 안내가 나옴.
 - **원인:** 패키지를 지워도 함께 설치된 종속성 패키지는 자동으로 지워지지 않음.
 - **해결:** `apt autoremove -y`로 잔여 자동 설치 패키지까지 정리.
+
+### 2026-12-14 — 🐧 리눅스 실습 일지 (유랑인 3·4강 복습)
+
+**환경:** Killercoda Ubuntu 24.04 (`root`, 홈 `/root` = `~`)
+**주제:** 다중 원본 `cp`, `*` 패턴 범위, `apt` 설치·삭제 흐름, `root` vs 일반 계정
+
+### 1. 핵심 원리
+
+- **`cp` 다중 복사:** `cp [옵션] 원본1 원본2 ... 목적지` 구조. 원본은 각각 별개 경로로 **공백**으로 구분하고, 목적지는 **맨 마지막 하나**. 원본이 여러 개면 목적지는 이미 존재하는 폴더여야 한다.
+- **디렉터리 복사는 `-r` 필수:** 없으면 `omitting directory` 에러.
+- **`*` 위치가 범위를 결정:** `*s.conf`는 `s`로 **끝나는** 이름만 매칭되고, `*s*.conf`는 `s`가 **중간이나 앞뒤 어디에든 들어간** 이름까지 매칭된다.
+- **확인 → 실행:** 복사·삭제에 쓸 패턴은 `ls`로 먼저 확인하고 **같은 패턴 그대로** 사용한다.
+- **`apt` 흐름:** 목록 갱신 → 설치 여부 조회 → 상세 정보 → 설치 → 버전 확인 → 삭제 → 종속성 정리.
+- **`root` vs 일반 계정:** 프롬프트 `root@ubuntu:~$`의 `@` 앞이 현재 계정. `root`는 최고 관리자라 `Permission denied`가 없고, 일반 계정은 관리자 권한(`root` 권한)으로 한 번 실행하기 위해 `sudo`를 붙여야 한다.
+
+### 2. 명령어
+
+| 명령어 | 의미 | 예시 |
+|---|---|---|
+| `cp -r 원본1 원본2 목적지` | 파일·디렉터리 한 줄 복사 | `cp -r /etc/adduser.conf /etc/apt lab_backup` |
+| `ls -l 경로` | 폴더에 들어가지 않고 상세 목록 확인 | `ls -l lab_backup` |
+| `apt update` | 패키지 목록 갱신 (패키지 이름 안 붙임) | `apt update` |
+| `apt list --installed \| grep 이름` | 설치 여부 조회 | `apt list --installed \| grep tree` |
+| `apt info 이름` | 패키지 상세 정보 | `apt info tree` |
+| `apt install 이름` | 설치 | `apt install tree` |
+| `apt remove 이름` | 삭제 | `apt remove tree` |
+| `apt autoremove` | 안 쓰는 종속성 정리 | `apt autoremove` |
+
+### 3. 실습 요약
+
+1. **복사 심화:** `lab_backup`에 파일 1개 + 디렉터리 1개를 한 줄로 복사. `ls -l /etc/*s*.conf`로 확인 후 같은 패턴으로 복사하고 홈에서 `ls -l lab_backup`으로 결과 확인.
+2. **apt 흐름:** `jq`가 이미 설치돼 있어 `tree`로 대체. `apt info` → `apt install` → `tree --version`(v2.1.1)까지 확인.
+3. **권한 감각:** 프롬프트로 계정 확인, `root`라 `/etc` 작업에 제한 없음을 정리.
+4. **정리:** `apt remove tree` → `apt autoremove tree`에서 제거 대상 목록(`squashfs-tools`)을 읽고 승인 → `pwd`로 위치 확인 → `rm -rf lab_backup` 삭제 → `ls -al`로 확인.
+
+### 4. 트러블슈팅 / 주의점
+
+| 겪은 일 | 원인 | 기억할 것 |
+|---|---|---|
+| `cp: -r not specified; omitting directory` | 디렉터리 복사에 `-r` 누락 | 디렉터리가 섞이면 `-r` |
+| `Not a directory` (`/etc/adduser.conf/apt/...`) | 원본 여러 개를 `/`로 이어 한 경로로 만듦 | `/`는 "안에 있는", 원본은 **공백**으로 구분 |
+| `/lab_backup`을 못 찾음 | 맨 앞 `/`가 루트 기준 절대경로가 됨 | 홈 기준이면 `lab_backup` (`/` 없이) |
+| `*s.conf`로 끝나는 파일만 복사됨 | `s`로 끝나는 이름만 매칭 | 중간·앞뒤 `s`까지 포함하려면 `*s*.conf` |
+| `autoremove` 대상으로 `squashfs-tools`가 뜸 | 방금 지운 `tree`와 직접 관계 있는지 **확인 필요** (환경에 원래 있던 자동 설치 패키지일 수 있음) | `y` 누르기 전에 제거 목록을 반드시 읽기 |
+| `apt autoremove tree`처럼 이름을 붙여 실행 | 기본형은 인자 없이 `apt autoremove` (이름을 붙일 때의 정확한 동작은 **확인 필요**) | 정리 명령은 기본형 확인 후 사용 |
+| `rm -rf lab_backup` 사용 | `-f`는 확인 없이 강제 삭제하는 새 옵션 | 폴더 하나 지우기엔 `rm -r`로 충분, 삭제 전 `pwd` 확인 |
+
+**관찰:** `cp /etc/*s*.conf`에 포함된 링크 파일(`resolv.conf`, `vconsole.conf`)은 에러 없이 복사됐고, 결과에는 화살표 없이 일반 파일로 보였다(링크 복사 옵션 차이는 추후 확인 필요). 종속성 정리 대상이 0개로 나오는 경우도 에러가 아니라 정상이다.
+
+### 5. 오늘의 한 줄 정리
+
+> `cp`는 원본을 공백으로 나열하고 목적지를 맨 뒤에 두며, 패턴·삭제 대상은 `ls`와 제거 목록을 먼저 읽고 승인한다.

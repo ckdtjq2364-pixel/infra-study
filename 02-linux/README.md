@@ -325,17 +325,10 @@
 
 | 분류 | 명령어 | 설명 및 주요 옵션 | 사용 예시 |
 | :--- | :--- | :--- | :--- |
-| **복사 준비** | `mkdir [폴더명]` | 디렉터리 생성 | `mkdir ~/conf_bak` |
 | **복사 (3강)** | `cp [원본 ...] [목적지]` | 원본 여러 개를 한 번에 복사. 목적지는 맨 마지막 인자 | `cp /etc/*.conf ~/conf_bak/` |
-| **확인** | `ls -l [경로]` | 권한·크기·시간까지 상세 목록 조회 (`-l`과 경로 사이 띄어쓰기) | `ls -l ~/conf_bak` |
-| **목록 갱신** | `apt update` | 전체 패키지 목록 최신화. 뒤에 패키지 이름을 붙이지 않음 | `apt update` |
-| **설치 여부 확인** | `apt list --installed \| grep [검색어]` | 설치된 패키지 목록을 파이프(`\|`)로 필터링 | `apt list --installed \| grep tree` |
-| **정보 조회** | `apt info [패키지명]` | 패키지 상세 정보 확인 (패키지명 필수) | `apt info tree` |
-| **설치** | `apt install [패키지명]` | 패키지 설치 (`-y`를 붙이면 확인 없이 진행) | `apt install tree` |
 | **구조 출력** | `tree [경로]` | 디렉터리·파일 구조를 계층으로 출력 (`ls` 옵션이 아닌 독립 명령어) | `tree conf_bak` |
-| **삭제** | `apt remove -y [패키지명]` | 패키지 제거, `-y`로 확인 프롬프트 생략 | `apt remove -y tree` |
-| **종속성 정리** | `apt autoremove -y` | 더 이상 쓰지 않는 자동 설치 패키지 정리 | `apt autoremove -y` |
-| **폴더 정리** | `rm -r [폴더명]` | 하위 항목까지 폴더 통째로 삭제 | `rm -r ~/conf_bak` |
+
+> 중복되는 기본 명령어(mkdir, ls -l, apt 기본, rm -r)는 12-09 · 12-12 일지 표 참고
 
 #### 3. 트러블슈팅
 
@@ -378,13 +371,8 @@
 | 명령어 | 의미 | 예시 |
 |---|---|---|
 | `cp -r 원본1 원본2 목적지` | 파일·디렉터리 한 줄 복사 | `cp -r /etc/adduser.conf /etc/apt lab_backup` |
-| `ls -l 경로` | 폴더에 들어가지 않고 상세 목록 확인 | `ls -l lab_backup` |
-| `apt update` | 패키지 목록 갱신 (패키지 이름 안 붙임) | `apt update` |
-| `apt list --installed \| grep 이름` | 설치 여부 조회 | `apt list --installed \| grep tree` |
-| `apt info 이름` | 패키지 상세 정보 | `apt info tree` |
-| `apt install 이름` | 설치 | `apt install tree` |
-| `apt remove 이름` | 삭제 | `apt remove tree` |
-| `apt autoremove` | 안 쓰는 종속성 정리 | `apt autoremove` |
+
+> 중복되는 ls -l 및 apt 명령어는 12-12 일지 표 참고
 
 ### 3. 실습 요약
 

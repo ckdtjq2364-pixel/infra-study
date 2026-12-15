@@ -41,6 +41,7 @@ infra-study/
 - `01-network/day08.md` — Day 8 학습 요약 (로드밸런서 · ALB vs NLB · 게임 서버 트래픽 분산)
 - `01-network/day09.md` — Day 9 학습 요약 (MAC 주소 · ARP · L2 스위치 vs L3 라우터)
 - `01-network/day10.md` — Day 10 학습 요약 (VLAN · VPC · 퍼블릭/프라이빗 서브넷 · IGW vs NAT Gateway)
+- `01-network/day11.md` — Day 11 학습 요약 (배스천 호스트 vs VPN · 프라이빗 서버 안전 접속 · SSM Session Manager)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 실습 일지 (2026-12-08~)
 - `03-python/README.md` — 파이썬 치트시트 템플릿
 
@@ -71,6 +72,7 @@ infra-study/
 | 8 | 2026-12-12 | 로드밸런서 · ALB(L7) vs NLB(L4) · 게임 서버 트래픽 분산 | ✅ |
 | 9 | 2026-12-13 | MAC 주소 · ARP · L2 스위치 vs L3 라우터 | ✅ |
 | 10 | 2026-12-14 | VLAN · VPC · 퍼블릭/프라이빗 서브넷 · IGW vs NAT Gateway | ✅ |
+| 11 | 2026-12-15 | 배스천 호스트 vs VPN · 프라이빗 서버 안전 접속 · SSM Session Manager | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

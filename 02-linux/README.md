@@ -579,3 +579,81 @@
 #### 5. 오늘의 한 줄 정리
 
 > 편집기에서는 모드를 먼저 확인하고, 되돌리기는 `u`, 종료는 `:wq`·`:q!`로 하며, 시스템 파일은 복사본으로 연습한다.
+
+06강. 소유권과 허가권 (파일과 폴더 접근 권한)
+날짜: 2026-12-17
+강의 출처: 유랑인 - 리눅스 기초 강의 06 | 소유권과 허가권 이해하기 | 파일과 폴더 접근 권한 이해하기
+|---|계정, 홈 /root = ~)
+진행 상태: 필수 4개 미션 중 미션 1~2 완료, 미션 3 진행 중(2번까지 확인 완료, 3~4번 남음), 미션 4 대기 중
+1. 핵심 개념 요약
+파일 유형 및 9칸 구조: ls -l 맨 앞 글자 d는 디렉터리, -는 일반 파일. 9칸은 앞에서 3칸씩 user(소유자) / group(소유 그룹) / other(그 외) 권한(r 읽기, w 쓰기, x 실행).
+소유자 vs 그룹 이름이 같을 때: root root처럼 글자가 같아도 같은 개념이 아니라, 앞은 **사용자(계정, UID)**이고 뒤는 **그룹(GID)**임. 별개 개념으로 권한 칸도 따로 적용됨.
+chmod 숫자 표기법: 세 자리 숫자([소유자][그룹][그 외])이며 각 자리는 r=4, w=2, x=1, 없음=0의 합. (예: 400 = r--------, 000 = ----------, 640 = rw-r-----)
+root 계정의 r/w 우회 vs x 제한:
+root(UID 0)는 일반 파일의 r/w 권한 체크를 무시하므로 chmod 000 alpha.txt 상태에서도 cat alpha.txt가 정상 출력(hi)됨.
+반면 실행 권한(x)이 아예 하나도 없으면(-rw-------) root조차 직접 실행(./run.sh) 시 Permission denied로 막힘. (영상 속 cp 실험은 other의 x만 뺀 상태였기 때문에 root는 계속 실행 가능했던 것)
+2. 새로운 명령어 / 정리 표
+명령어
+설명
+상태
+touch alpha.txt beta.txt run.sh
+여러 빈 파일 한 번에 생성
+ 실습 완료
+chmod 400 alpha.txt
+숫자 표기법: 소유자만 읽기
+ 실습 완료
+chmod 000 beta.txt / chmod 000 alpha.txt
+모든 권한 제거
+ 실습 완료
+chmod u+rw beta.txt
+기호 표기법: 여러 권한 부여 시 공백 없이 붙여 쓰기
+ 실습 완료
+./run.sh
+현재 폴더의 스크립트를 프로그램처럼 직접 실행 (cat run.sh는 읽기만)
+ 실습 진행 중
+chmod +x run.sh, chmod -R, chown, chgrp, chgrp -R, /etc/passwd 확인
+실행 권한 부여, 하위 전체 권한/소유권/그룹 변경 및 계정 정보 확인
+ 진행 예정
+
+3. 실제 실습 진행 내역 및 결과
+미션 1 (준비와 9칸 읽기) — 완료
+mkdir perm_lab → cd perm_lab → touch alpha.txt, beta.txt, run.sh → mkdir sub → cd ~ → ls -al perm_lab
+확인 결과: alpha.txt, beta.txt, run.sh는 -rw-------, sub는 drwx------, 소유자/그룹은 root root.
+미션 2 (권한 바꾸기: 숫자와 기호) — 완료
+sudo chmod 400 alpha.txt → -r--------
+sudo chmod 000 beta.txt → ----------
+sudo chmod u+rw beta.txt → -rw-------
+echo "hi" > alpha.txt → chmod 000 alpha.txt → cat alpha.txt → hi 출력 확인(root는 r/w 권한 무시).
+미션 3 (실행 권한과 -R 하위 전체 적용) — 진행 중
+echo "ok" > run.sh 후 ./run.sh → bash: ./run.sh: Permission denied
+echo 'echo "ok"' > run.sh 후 ./run.sh → bash: ./run.sh: Permission denied
+이어서 할 것: chmod +x run.sh → ./run.sh로 ok 확인 → sub/run.sh 만들고 * vs -R 비교
+미션 4 (소유자·그룹 변경, /etc/passwd, 정리) — 미진행(다음에 이어서 진행)
+/etc/passwd에서 root, nobody UID/GID 확인 → chown으로 소유자 nobody 변경 → chgrp으로 그룹 변경 → chgrp -R 하위 전체 변경 → perm_lab 삭제 전 pwd 확인 후 정리 및 ls -al 확인.
+4. 트러블슈팅
+1. root root 소유자/그룹 동일 개념 오해
+상황: 이름이 같으면 같은 개념으로 이해함.
+원인/해결: 앞은 사용자(UID), 뒤는 그룹(GID)으로 별개 개념. 계정 생성 시 동일 이름의 개인 그룹이 자동 생성돼 같아 보일 뿐 권한 칸은 따로 적용됨.
+2. sudo alpha.txt chmod 400 등 순서 오류
+상황: sudo: alpha.txt: command not found (및 sudo alpha.txt chusr 400, sudo alpha.txt 400)
+원인: 명령어 [권한] [파일] 순서에서 파일명이 앞에 와서 명령어로 인식됨.
+해결: chmod 400 alpha.txt 순서로 입력. (Killercoda는 이미 root라 sudo 생략 가능)
+3. sudo chmod u+r u+w beta.txt 공백 오류
+상황: chmod: cannot access 'u+w': No such file or directory
+원인: 기호 표기 사이에 공백을 두면 뒤의 u+w를 파일 이름으로 인식함.
+해결: chmod u+rw beta.txt처럼 붙여 씀.
+4. 예측 교정: chmod 000 alpha.txt인데 cat alpha.txt 실행 시 읽힘
+상황: 소유자도 root라 막힐 것으로 예상했으나 hi가 그대로 출력됨.
+원인: root(UID 0)는 일반 파일의 r/w 권한 검사를 우회함.
+5. 예측/개념 교정: echo "ok" > run.sh vs echo 'echo "ok"' > run.sh & ./run.sh vs cat
+상황: 직접 실행과 cat을 혼동했고, 처음엔 "ok" 문자열만 넣었음.
+원인/해결: cat은 읽기(r), ./run.sh는 실행(x). 스크립트로 실행하려면 echo 'echo "ok"' > run.sh처럼 실제 명령어를 넣어야 함.
+6. bash: ./run.sh: Permission denied
+상황: root 계정임에도 ./run.sh 실행이 거부됨.
+원인: r/w와 달리 실행 권한(x)이 아예 없으면 root도 직접 실행이 막힘.
+해결(예정): chmod +x run.sh 후 ./run.sh 실행.
+
+5. 다음 이어서 진행할 체크리스트 (복사-붙여넣기용) - 토희야 앞에건 다 최적화하고 다듬어도 이건 냅둬야해 내 제미나이 에이전트 대화내용 확인하면 될거야!!!
+- [ ] 미션 3 마무리: `chmod +x run.sh` → `./run.sh` (`ok` 확인) → `sub/run.sh` 생성 → `*` vs `-R` 비교
+- [ ] 미션 4 진행: `/etc/passwd` UID/GID 확인 → `chown` → `chgrp` → `chgrp -R` → `perm_lab` 삭제 및 `ls -al` 확인
+- [ ] 06강은 복습 2회 원칙 적용 대상!

@@ -43,6 +43,7 @@ infra-study/
 - `01-network/day10.md` — Day 10 학습 요약 (VLAN · VPC · 퍼블릭/프라이빗 서브넷 · IGW vs NAT Gateway)
 - `01-network/day11.md` — Day 11 학습 요약 (배스천 호스트 vs VPN · 프라이빗 서버 안전 접속 · SSM Session Manager)
 - `01-network/day12.md` — Day 12 학습 요약 (CDN · 엣지 캐싱 · TTL/무효화 · 게임 패치 배포와 Origin 보호)
+- `01-network/day13.md` — Day 13 학습 요약 (리버스 프록시 vs 포워드 프록시 · TLS 종료 · Rate Limiting)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 실습 일지 (2026-12-08~)
 - `03-python/README.md` — 파이썬 치트시트 템플릿
 
@@ -75,6 +76,7 @@ infra-study/
 | 10 | 2026-12-14 | VLAN · VPC · 퍼블릭/프라이빗 서브넷 · IGW vs NAT Gateway | ✅ |
 | 11 | 2026-12-15 | 배스천 호스트 vs VPN · 프라이빗 서버 안전 접속 · SSM Session Manager | ✅ |
 | 12 | 2026-12-16 | CDN · 엣지 캐싱 · TTL/무효화 · 게임 패치 배포와 Origin 보호 | ✅ |
+| 13 | 2026-12-17 | 리버스 프록시 vs 포워드 프록시 · 게임 API 앞단 보호와 TLS 종료 | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

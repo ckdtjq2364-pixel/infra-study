@@ -664,3 +664,49 @@
 - [ ] 미션 3 마무리: `chmod +x run.sh` → `./run.sh` (`ok` 확인) → `sub/run.sh` 생성 → `*` vs `-R` 비교
 - [ ] 미션 4 진행: `/etc/passwd` UID/GID 확인 → `chown` → `chgrp` → `chgrp -R` → `perm_lab` 삭제 및 `ls -al` 확인
 - [ ] 06강은 복습 2회 원칙 적용 대상!
+
+---
+
+### 2026-12-18 — 🐧 유랑인 6강 실습 이어서 완료 (소유권과 허가권 1회차 · 미션 3~4)
+
+- **강의 출처:** [유랑인 - 리눅스 기초 강의 06 | 소유권과 허가권 이해하기 | 파일과 폴더 접근 권한 이해하기](https://www.youtube.com/watch?v=Ra2h4U1fjxA)
+- **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정, 홈 `/root` = `~`, 어제 상태 복구 후 진행)
+- **진행 범위:** 06강 필수 미션 3 마무리(3~4번) ~ 미션 4(1~5번) 완료 (복습 2회 원칙 적용 대상)
+
+#### 1. 핵심 개념 요약
+
+- **실행 권한(`x`)과 직접 실행:** `chmod u+x run.sh`로 실행 권한을 주면 `./run.sh`로 스크립트(`ok`)가 실행된다. (`x`가 없으면 `root`도 `Permission denied`)
+- **`*` vs `-R`:** `chmod +x *`는 현재 폴더(`perm_lab`) 안의 파일·폴더 자체에만 적용되고 하위 폴더 안의 `sub/run.sh`는 바뀌지 않는다. 하위 전체까지 적용하려면 대문자 **`-R`**이 필수다 (`chmod -R +x *`).
+- **`/etc/passwd`의 UID·GID:** 콜론(`:`) 기준 1번째 칸은 사용자 이름, 3번째 칸은 **UID**, 4번째 칸은 **GID**다 (`root`=`0:0`, `nobody`=`65534:65534`, `ubuntu`=`1000:1000`).
+- **소유자와 그룹 분리 확인:** `chown nobody alpha.txt`로 소유자만 바꾸면 `nobody root`, 이어서 `chgrp daemon alpha.txt`로 그룹만 바꾸면 `nobody daemon`으로 각각 독립적으로 바뀐다. `chgrp -R ubuntu .`로 `sub/run.sh`까지 일괄 변경 완료.
+- **파일 삭제 기준:** 소유자가 `nobody`인 파일도 `root`는 삭제할 수 있다. 리눅스 파일 삭제는 파일 자체의 소유자나 권한이 아니라 **부모 디렉터리(`perm_lab`)의 쓰기 권한**과 `root`(UID 0) 권한으로 결정된다.
+
+#### 2. 새로운 명령어
+
+| 분류 | 명령어 | 설명 및 주요 옵션 | 사용 예시 |
+| :--- | :--- | :--- | :--- |
+| **하위 일괄 권한** | `chmod -R [권한] *` | 현재 폴더와 하위 폴더·파일 전체에 권한 일괄 적용 (`-R` 필수) | `chmod -R +x *` |
+| **소유자 변경** | `chown [소유자] [파일]` | 파일·폴더의 소유자만 변경 | `chown nobody alpha.txt` |
+| **그룹 변경** | `chgrp [그룹] [파일]` | 파일·폴더의 소유 그룹만 변경 (하위 전체는 **`-R`**) | `chgrp daemon alpha.txt`<br>`chgrp -R ubuntu .` |
+| **계정 정보 조회** | `grep [계정] /etc/passwd` | `/etc/passwd`에서 특정 계정의 UID·GID 줄 검색 | `grep root /etc/passwd`<br>`grep nobody /etc/passwd` |
+
+> 중복되는 `chmod [기호]` · `./[스크립트]` · `rm -r` · `ls -al` 등은 12-17 및 이전 일지 표 참고
+
+#### 3. 실습 요약
+
+1. **미션 3 마무리:** `chmod u+x run.sh` 후 `./run.sh`로 `ok` 출력 확인 → `sub/run.sh` 생성 후 `chmod +x *`는 현재 폴더만 바뀌고 `sub/run.sh`(`-rw-------`)는 그대로임을 확인 → `chmod -R +x *`로 `sub/run.sh`까지 `-rwx------`로 일괄 변경 확인.
+2. **미션 4 완료:** `grep root /etc/passwd`, `grep nobody /etc/passwd`로 UID/GID 확인 → `chown nobody alpha.txt` → `chgrp daemon alpha.txt` → `chgrp -R ubuntu .`로 `sub` 하위까지 변경 → `pwd` 확인 후 `cd ~` → `rm -r perm_lab`으로 `nobody` 소유 파일까지 삭제됨을 확인하고 `ls -al`로 정리 완료.
+
+#### 4. 트러블슈팅
+
+| 겪은 일 | 원인 | 기억할 것 |
+| :--- | :--- | :--- |
+| `tail -n 10 /etc/passwd`에 `root`·`nobody`가 안 보임 | 두 계정은 `/etc/passwd`의 더 위쪽 줄에 위치 | 끝 몇 줄에 없으면 `grep 계정 /etc/passwd`로 바로 찾는다 |
+| `gerp` 오타 후 `apt install \| grep root /etc/passwd` 입력 시 우연히 결과 출력 (`apy` 오타도 발생) | 에러 안내의 `apt install` 문구까지 같이 입력됐고, `grep`에 파일명을 직접 넘겨 앞 파이프(`\|`)가 무시됨 | 불필요한 앞 명령 없이 `grep root /etc/passwd`처럼 단독 입력 |
+| `chgrp -R py perm_lab` · `chgrp -R ubuntu perm_lab` · `chgrp -R ubuntn .` 에러 (`invalid group` / `No such file or directory`) | 없는 그룹명·오타(`py`, `ubuntn`)와 이미 `~/perm_lab` 안인데 `perm_lab`을 다시 지정 | 그룹명 철자를 확인하고 현재 폴더 안에서는 `.`으로 지정 (`chgrp -R ubuntu .`) |
+| `rm -r .`(`refusing to remove '.'`) / `rm -r perm_lab` 실패 및 `nobody` 소유 파일 삭제 예측 교정 | 현재 폴더 내부에서는 자기 자신을 지울 수 없고, 파일 삭제는 부모 폴더 쓰기 권한 + `root` 권한으로 결정됨 | `pwd`로 위치 확인 → `cd ~`로 나온 뒤 `rm -r perm_lab` |
+
+#### 5. 오늘의 한 줄 정리
+
+> 하위 폴더까지 바꾸려면 `-R`을 붙이고, 소유자(`chown`)·그룹(`chgrp`)은 따로 움직이며, 파일 삭제는 부모 폴더 권한과 `root` 지위로 결정된다.
+

@@ -47,6 +47,7 @@ infra-study/
 - `01-network/day14.md` — Day 14 학습 요약 (DDoS · L4 vs L7 공격 · WAF · 게임 서버 가용성 방어)
 - `01-network/day15.md` — Day 15 학습 요약 (OSI 7계층 · TCP/IP 4계층 · 캡슐화/디캡슐화 · 계층별 장애 분리)
 - `01-network/day16.md` — Day 16 학습 요약 (TCP 3-Way Handshake · 4-Way Handshake · TIME_WAIT)
+- `01-network/day17.md` — Day 17 학습 요약 (ICMP · ping · traceroute · IP TTL(홉 카운트) · 게임 핑 튐 구간 추적)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 실습 일지 (2026-12-08~)
 - `03-python/README.md` — 파이썬 치트시트 템플릿
 
@@ -83,6 +84,7 @@ infra-study/
 | 14 | 2026-12-18 | DDoS(L4 vs L7) · WAF(웹 방화벽) · 게임 서버 가용성 방어 | ✅ |
 | 15 | 2026-12-19 | OSI 7계층 · TCP/IP 4계층 · 캡슐화/디캡슐화 — 지금까지 배운 개념 한 장에 모으기 | ✅ |
 | 16 | 2026-12-20 | TCP 3-Way Handshake · 4-Way Handshake와 TIME_WAIT (SYN Flooding · 포트 고갈) | ✅ |
+| 17 | 2026-12-21 | ICMP · ping · traceroute와 IP TTL(홉 카운트) · 게임 핑 튐 구간 추적 | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

@@ -619,12 +619,12 @@
 - `sudo chmod u+rw beta.txt` → `-rw-------`
 - `echo "hi" > alpha.txt` → `chmod 000 alpha.txt` → `cat alpha.txt` → `hi` 출력 확인 (`root`는 r/w 권한을 무시)
 
-**미션 3 (실행 권한과 `-R` 하위 전체 적용) — 진행 중**
+**미션 3 (실행 권한과 `-R` 하위 전체 적용) — 12.18 완료**
 - `echo "ok" > run.sh` 후 `./run.sh` → `bash: ./run.sh: Permission denied`
 - `echo 'echo "ok"' > run.sh` 후 `./run.sh` → `bash: ./run.sh: Permission denied`
 - 이어서 할 것: `chmod +x run.sh` → `./run.sh`로 `ok` 확인 → `sub/run.sh` 생성 후 `*` vs `-R` 비교
 
-**미션 4 (소유자·그룹 변경, `/etc/passwd`, 정리) — 미진행 (다음에 이어서 진행)**
+**미션 4 (소유자·그룹 변경, `/etc/passwd`, 정리) — 12.18 완료**
 - `/etc/passwd`에서 `root`·`nobody`의 UID/GID 확인 → `chown`으로 소유자를 `nobody`로 변경 → `chgrp`으로 그룹 변경 → `chgrp -R`로 하위 전체 변경 → 삭제 전 `pwd`로 위치 확인 → `perm_lab` 삭제 및 `ls -al` 확인
 
 #### 4. 트러블슈팅

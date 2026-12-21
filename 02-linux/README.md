@@ -661,9 +661,8 @@
 
 #### 5. 다음 이어서 진행할 체크리스트 (복사-붙여넣기용)
 
-- [ ] 미션 3 마무리: `chmod +x run.sh` → `./run.sh` (`ok` 확인) → `sub/run.sh` 생성 → `*` vs `-R` 비교
-- [ ] 미션 4 진행: `/etc/passwd` UID/GID 확인 → `chown` → `chgrp` → `chgrp -R` → `perm_lab` 삭제 및 `ls -al` 확인
-- [ ] 06강은 복습 2회 원칙 적용 대상!
+- [x] 미션 3 마무리: `chmod +x run.sh` → `./run.sh` (`ok` 확인) → `sub/run.sh` 생성 → `*` vs `-R` 비교
+- [x] 미션 4 진행: `/etc/passwd` UID/GID 확인 → `chown` → `chgrp` → `chgrp -R` → `perm_lab` 삭제 및 `ls -al` 확인
 
 ---
 

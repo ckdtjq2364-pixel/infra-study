@@ -837,3 +837,68 @@
 #### 4. 오늘의 한 줄 정리
 
 > `+`/`-`는 기존 권한을 유지한 채 증감하고 `=`는 덮어쓰며, `Permission denied`는 계정 → 소유자·그룹 → 9칸 `rwx` 비트 → 상위 디렉터리 통과(`x`) 권한 순으로 확인한다.
+
+---
+
+### 2026-12-22 — 🐧 유랑인 리눅스 기초 7강 (표준 입출력·파이프·자주 쓰는 명령어)
+
+- **강의 출처:** [유랑인 - 리눅스 기초 강의 07 | 자주 쓰는 명령어 | 표준 입출력 스트림에 대한 이해](https://youtu.be/pYc-mEh65EM)
+- **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정, 홈 `/root` = `~`)
+- **진행 범위:** 07강 시청 정리 + 필수 미션 1~4 완료 (당직 익일 연등 실습)
+
+#### 1. 핵심 개념 요약
+
+- **표준 입출력 스트림:** 셸과 프로그램 사이에는 `stdin`(입력), `stdout`(정상 출력), `stderr`(에러 출력) 통로가 있다. 그동안 쓴 `echo`·`cat` 출력이 바로 `stdout`이었다.
+- **리다이렉션과 파이프:** `>`(덮어쓰기)·`>>`(덧붙이기)는 `stdout`을 파일로 보내고, 파이프(`|`)는 앞 명령어의 `stdout`을 뒷 명령어의 `stdin`으로 넘긴다. **에러(`stderr`)는 파이프를 통과하지 않고 화면에 바로 출력된다.**
+- **환경 변수 `$PATH`:** `/etc/PATH` 같은 파일이 아니라 메모리에 저장된 환경 변수다. `echo $PATH`로 확인하며(`$` = 변수 값 꺼내기), 명령어 이름만 쳤을 때 리눅스가 실행 파일을 찾아 뒤지는 폴더 목록을 콜론(`:`)으로 구분해 담고 있다.
+- **패턴 필터링 (`grep`):** 지정한 패턴이 포함된 **줄 전체**를 출력. `^`는 패턴으로 시작하는 줄, `-v`는 해당 패턴이 없는 줄만 거른다.
+- **디스크·프로세스 조회:**
+  - `ps -ef` / `ps aux`: 실행 중인 프로세스 확인 (`a`: 모든 사용자, `u`: 사용자 정보, `x`: 현재 터미널과 연결되지 않은 백그라운드 프로세스 포함). `top`은 실시간 작업 관리자.
+  - `df -h`: 디스크 전체의 남은 여유 공간 (`-h`: human-readable 단위 `K`/`M`/`G`). `du -h`: 특정 폴더의 실제 사용 용량.
+- **`tar` 묶기 vs `gzip` 압축:** `tar`는 여러 파일·폴더를 하나로 **묶기만** 해 용량이 거의 그대로고, 리눅스에서 용량을 줄이는 **압축**은 `gzip`이 담당한다. 그래서 보통 `.tar.gz` 확장자를 쓴다.
+
+#### 2. 새로운 명령어
+
+| 분류 | 명령어 | 설명 및 주요 옵션 | 사용 예시 |
+| :--- | :--- | :--- | :--- |
+| **변수/출력** | `echo $PATH` | 환경 변수 `PATH` 값(`stdout`) 출력 | `echo $PATH` |
+| **리다이렉션** | `>` / `>>` | `stdout` 덮어쓰기 / 파일 끝에 덧붙이기 | `echo "hi" > a.txt`, `echo "bye" >> a.txt` |
+| **합치기/보기** | `cat [파일...]` | 파일 여러 개를 합쳐 출력하거나 단일 파일 보기 | `cat a.txt b.txt > c.txt` |
+| **필터링** | `grep [^패턴/-v]` | 시작 줄(`^`) 또는 제외(`-v`) 조건으로 줄 필터링 | `grep ^hi c.txt`, `grep -v ^hi c.txt` |
+| **앞/끝 줄** | `head -n N` / `tail -n N` | 위/아래에서 지정한 N줄 출력 (기본 10줄) | `ps -ef \| head -n 5`, `tail -n 20 /etc/passwd` |
+| **프로세스** | `ps -ef` / `ps aux` / `top` | 프로세스 목록 및 실시간 상태 (`top`: `Shift+P/M/T`, 종료 `q`) | `ps -ef \| grep ssh`, `top` |
+| **디스크** | `df -h` / `du -h` | 디스크 여유 공간 / 폴더 실제 사용 용량 (`-h`: 읽기 쉬운 단위) | `df -h .`, `du -h /no_such_dir \| tail -n 1` |
+| **다운로드/풀기** | `wget [URL]` / `tar zxvf` | 웹 파일 내려받기 / `.tar.gz` 압축 해제 (`z`: gzip, `x`: 추출, `v`: 상세, `f`: 파일명) | `tar zxvf nginx-1.30.9.tar.gz` |
+
+#### 3. 트러블슈팅
+
+##### ① `grep ^Plugin`·`grep -v ^#` 결과가 영상과 다름 (`/etc/sudo.conf`)
+- **상황:** `sudo cat /etc/sudo.conf | grep ^Plugin`과 `> aaa.txt` 결과가 비어 있고, `grep -v ^#`에는 빈 줄만 남음.
+- **원인:** 영상(Rocky Linux)과 달리 Ubuntu 24.04의 `/etc/sudo.conf`는 `Plugin` 관련 줄 앞에 모두 `#` 주석이 붙어 있음.
+- **해결:** 실제 `Plugin` 줄(`#Plugin ...`)이 주석 처리돼 있음을 확인해 배포판 차이임을 파악.
+
+##### ② `/var/log/messages` → `No such file or directory`
+- **상황:** `sudo cat /var/log/messages | tail` 실행 시 파일 없음 에러 발생.
+- **원인:** RHEL/Rocky 계열과 Ubuntu 계열의 로그 파일명 차이.
+- **해결:** `ls -l /var/log`로 Ubuntu는 **`/var/log/syslog`**(커널 로그는 **`kern.log`**)를 사용함을 확인.
+- **팁:** `sudo cat /var/log/syslog | tail` 대신 `tail /var/log/syslog`만 써도 되고, Ubuntu 24.04 최소 환경에 `syslog`가 없을 땐 `journalctl`을 사용한다.
+
+##### ③ `mv` 오타 및 부분 성공 시 `&&` 건너뜀
+- **상황:** `mv a.txt. b.txt. c.txt && io_lab`, `mv a.txt. b.txt. c.txt io_lab/ && cd io_lab`에서 `a.txt.`/`b.txt.` 확장자 뒤 점 오타로 에러가 났으나 나중에 보니 `a.txt`·`b.txt`·`c.txt`가 모두 `io_lab/`로 옮겨져 있었음. (`is -l`, `ls _l` 오타도 발생)
+- **원인:** `mv`는 여러 인자 중 하나가 실패해도 성공한 나머지 파일은 그대로 이동시키고, 전체 결과만 실패로 보고해 뒤의 `&& cd io_lab`만 실행하지 않음.
+- **해결:** `ls -l io_lab`으로 3개 파일 모두 이동된 것을 확인한 뒤 `cd io_lab`으로 진입.
+
+##### ④ `tail -v -n 5 ps` 파일 없음 & 12-18 `grep` 파이프 차이 확인
+- **상황:** `tail -v -n 5 ps` 입력 시 `No such file or directory` 발생.
+- **원인:** `ps`는 파일이 아니라 명령어이므로 `tail`의 파일 인자로 넘길 수 없음 (`ps -ef | head -n 5`처럼 파이프로 연결해야 함).
+- **참고:** `tail`의 `-v`는 `grep -v`와 달리 제외가 아니라 파일명 헤더를 함께 보여 주는 `--verbose` 옵션.
+- **해결:** 12-18의 `apt install | grep root /etc/passwd`(파일 직접 지정으로 파이프 무시)와 오늘 `ps -ef | grep ssh`(파이프로 `stdout` 수신)의 차이를 정리.
+
+##### ⑤ `df -h io_lab` 혼동 & `stderr` 파이프 분리 확인
+- **상황:** `io_lab` 용량을 보려다 `df -h io_lab`을 입력했고, `du -h /no_such_dir | tail -n 1` 실행 시 에러가 그대로 출력됨. 또한 영상과 달리 `du -h /etc | tail -n 1`은 권한 에러 없이 마지막 줄만 나옴.
+- **원인:** `df`는 디스크 여유 공간, `du`는 폴더 사용량. `root` 계정은 `r`/`w` 권한 에러가 나지 않아 없는 경로로 `stderr`를 재현했으며, `stderr`는 파이프를 타지 않고 화면에 바로 출력됨.
+- **해결:** `stderr` 분리 원리와 `root` vs `sudo`(12-18 실험)를 연결해 정리 완료.
+- **팁:** 폴더 총 용량 한 줄만 볼 때는 `du -sh /etc`가 더 간결하다.
+
+##### ⑥ 안전 삭제 정리
+- **확인:** `pwd`(`/root`) → `ls -l io_lab` → `rm -rf io_lab` → `ls -al`로 `io_lab` 삭제 확인. (연습용 `nginx-1.30.9` 및 `.tar.gz` 파일은 Killercoda 임시 환경 종료 시 자동 제거)

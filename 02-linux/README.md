@@ -902,3 +902,55 @@
 
 ##### ⑥ 안전 삭제 정리
 - **확인:** `pwd`(`/root`) → `ls -l io_lab` → `rm -rf io_lab` → `ls -al`로 `io_lab` 삭제 확인. (연습용 `nginx-1.30.9` 및 `.tar.gz` 파일은 Killercoda 임시 환경 종료 시 자동 제거)
+
+- ### 2026-12-22 (연등) — 🐧 유랑인 7강 복습 2회차 + 스트림 확장 (`tar zcvf`, `2>`, `2>&1`, `/dev/null`, `wc`)
+
+- **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정, 홈 `/root` = `~`)
+- **진행 범위:** 07강 통합 미션 ver.2 (미션 1~4 완료) + 확장(심화) A~D 완료
+
+#### 1. 핵심 개념 요약
+
+- **파이프(`|`) 순서:** 왼쪽(출력을 만드는 쪽) → 오른쪽(자르거나 거르는 쪽) 순서로 흐른다. (`du -h /etc | tail -n 1` → `6.5M /etc`)
+- **`tar` 만들기(`c`) vs 풀기(`x`):** `x`(extract: 꺼내기)를 **`c`(create: 새 묶음 파일 만들기)**로만 바꾸면 묶고 압축까지 한 번에 할 수 있다.
+  - **용량 확인:** `index.html`(577바이트) + `memo.txt`(10바이트) = 587바이트 → `bundle.tar.gz` **548바이트**로 압축됨.
+- **통로 번호표 (`0`/`1`/`2`):** `0`=`stdin`(입력), `1`=`stdout`(정상 출력, 기본 `>`는 `1>`의 줄임말), `2`=`stderr`(에러 출력).
+- **에러 분리·합치기·버리기 (요리사 비유):**
+  - `ls` 같은 명령어가 음식 만드는 요리사라면, 리다이렉션은 그 옆의 통/파쇄기다.
+  - **`> out.txt 2> err.txt`:** 정상 결과와 에러를 각자 다른 통에 분리 저장.
+  - **`> all.txt 2>&1`:** 2번(에러) 관도 1번(`&1`)이 꽂힌 같은 통에 합쳐 로그로 수집 (`err.txt` 60 + `out.txt` 11 = `all.txt` 71바이트 확인).
+  - **`2> /dev/null`:** 리눅스에 원래 있는 파쇄기(`/dev/null`, 용량 0)에 에러만 버려 화면을 깨끗하게 유지 (`all.txt` 같은 내 파일이 사라지는 게 아니라 `ls`가 띄운 에러 글자만 사라짐!).
+- **`/etc/hosts`와 `wc -l`:** `/etc/hosts`는 도메인 이름과 IP(`127.0.0.1 localhost`)를 잇는 로컬 네트워크 설정 파일. `wc -l`은 파이프로 넘어온 줄 수를 센다 (`/etc/passwd` = 34줄).
+- **`dnf` vs `apt`:** 패키지 관리 도구(스마트폰 앱스토어 같은 역할)로, RHEL/Rocky 계열은 `dnf`, Debian/Ubuntu 계열은 `apt`를 쓴다.
+
+#### 2. 새로운 명령어
+
+| 분류 | 명령어 | 설명 및 주요 옵션 | 사용 예시 |
+| :--- | :--- | :--- | :--- |
+| **아카이브 생성** | `tar zcvf [묶음명] [대상...]` | `c`(create)로 `.tar.gz` 묶기+압축 생성 | `tar zcvf bundle.tar.gz index.html memo.txt` |
+| **에러 분리** | `> out.txt 2> err.txt` | `1`(정상)과 `2`(에러)를 각각 다른 파일에 저장 | `ls /etc/hosts /no_such_dir > out.txt 2> err.txt` |
+| **스트림 합치기** | `> all.txt 2>&1` | `2`(에러)를 `1`(정상)과 같은 파일로 합침 | `ls /etc/hosts /no_such_dir > all.txt 2>&1` |
+| **에러 버리기** | `2> /dev/null` | 에러 메시지(`stderr`)만 파쇄기 파일로 버림 | `ls /etc/hosts /no_such_dir 2> /dev/null` |
+| **줄 수 세기** | `wc -l` | 입력받은 전체 줄 수 출력 | `cat /etc/passwd \| wc -l` |
+
+#### 3. 트러블슈팅
+
+##### ① `sys_log` 오타 & 로그 파일 vs 프로세스 대상 혼동
+- **상황:** `mkdir sys_log` 후 `cd sys_lab` 실패, `head -n 5 /var/log/syslog`·`grep bash /var/log/syslog`로 프로세스 필터링을 시도해 결과 미출력.
+- **원인:** 폴더명 오타 및 검색 대상이 프로세스 목록(`ps -ef`)이 아니라 로그 파일(`/var/log/syslog`)이었음.
+- **해결:** `mv sys_log sys_lab && cd sys_lab`, 이후 `ps -ef | head -n 5`와 `ps -ef | grep bash`를 **두 명령어로 분리** 실행해 해결.
+
+##### ② 파이프(`|`) 누락·역순 & `tail -n 1` 입력 대기 & `df` vs `du`
+- **상황:** `ps -ef head -n 5 | grep bash`(`unsupported option`), `grep -n 1 /etc | du`(역순), `tail -n 1` 단독 입력 시 대기 상태 진입, `df -h /etc | tail -n 1`로 `19G` 출력.
+- **원인:** 파이프 누락 및 왼쪽/오른쪽 순서 반대. `tail -n 1`은 입력이 없어 `stdin`을 기다렸고, `df`는 디스크 여유 공간 명령.
+- **해결:** `Ctrl + C`로 빠져나온 뒤 `du -h /etc | tail -n 1` 실행 → `6.5M /etc` 정상 확인.
+
+##### ③ `cat a.txt b.txt > c.txt` 실행 시 `c.txt`가 0바이트 & Bing AI 요약 오류 교차 검증
+- **상황:** 이미 지워진 `a.txt`·`b.txt`로 실행하니 에러는 화면에 남고 `c.txt`는 0바이트. 또한 검색 AI 요약이 스트림 합치기를 `cat`으로, 에러 버리기를 `2>&1`로 잘못 안내함.
+- **원인:** `>`는 `stdout`만 잡아 `stderr`는 안 들어갔고, 외부 AI 요약이 파일 병합과 스트림 리다이렉션을 혼동함.
+- **해결:** 직접 `> all.txt 2>&1`(71바이트)과 `2> /dev/null`을 실행해 정상 동작을 교차 검증.
+
+##### ④ 호기심 실험: `chmod 421 all.txt` 후 `./all.txt` 실행됨
+- **상황:** `all.txt`에 직접 실행 시 `command not found`(`$PATH`에 없음) → `./all.txt`는 `Permission denied` → `chmod 421 all.txt`(`-r---w---x`) 후 `./all.txt`를 치자 실행되며 `line 1: ls:: command not found`, `line 2: /etc/hosts: Permission denied` 출력.
+- **원인:** `other` 자리 하나에만 `x`가 있어도 `root`는 실행 가능하며(06강 규칙 재검증), 파일 안의 일반 텍스트 줄을 셸 명령어로 실행하려다 에러가 난 것.
+- **해결:** `/dev/null`이 `all.txt`를 지우는 게 아니라 `ls`의 에러 글자만 버리는 것이고, `all.txt`의 연두색은 `chmod 421`로 준 `x` 권한 표시임을 함께 확인.
+

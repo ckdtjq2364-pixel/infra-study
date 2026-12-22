@@ -48,6 +48,7 @@ infra-study/
 - `01-network/day15.md` — Day 15 학습 요약 (OSI 7계층 · TCP/IP 4계층 · 캡슐화/디캡슐화 · 계층별 장애 분리)
 - `01-network/day16.md` — Day 16 학습 요약 (TCP 3-Way Handshake · 4-Way Handshake · TIME_WAIT)
 - `01-network/day17.md` — Day 17 학습 요약 (ICMP · ping · traceroute · IP TTL(홉 카운트) · 게임 핑 튐 구간 추적)
+- `01-network/day18.md` — Day 18 학습 요약 (MTU · 단편화(Fragmentation) · PMTUD 블랙홀 · MSS Clamping)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 실습 일지 (2026-12-08~)
 - `03-python/README.md` — 파이썬 치트시트 템플릿
 
@@ -85,6 +86,7 @@ infra-study/
 | 15 | 2026-12-19 | OSI 7계층 · TCP/IP 4계층 · 캡슐화/디캡슐화 — 지금까지 배운 개념 한 장에 모으기 | ✅ |
 | 16 | 2026-12-20 | TCP 3-Way Handshake · 4-Way Handshake와 TIME_WAIT (SYN Flooding · 포트 고갈) | ✅ |
 | 17 | 2026-12-21 | ICMP · ping · traceroute와 IP TTL(홉 카운트) · 게임 핑 튐 구간 추적 | ✅ |
+| 18 | 2026-12-22 | MTU(최대 전송 단위) · 단편화(Fragmentation)와 MSS Clamping | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

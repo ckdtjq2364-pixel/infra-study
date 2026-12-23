@@ -49,6 +49,7 @@ infra-study/
 - `01-network/day16.md` — Day 16 학습 요약 (TCP 3-Way Handshake · 4-Way Handshake · TIME_WAIT)
 - `01-network/day17.md` — Day 17 학습 요약 (ICMP · ping · traceroute · IP TTL(홉 카운트) · 게임 핑 튐 구간 추적)
 - `01-network/day18.md` — Day 18 학습 요약 (MTU · 단편화(Fragmentation) · PMTUD 블랙홀 · MSS Clamping)
+- `01-network/day19.md` — Day 19 학습 요약 (DHCP · DORA 4단계 · 임대 시간(Lease)과 고정 IP)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 실습 일지 (2026-12-08~)
 - `03-python/README.md` — 파이썬 치트시트 템플릿
 
@@ -87,6 +88,7 @@ infra-study/
 | 16 | 2026-12-20 | TCP 3-Way Handshake · 4-Way Handshake와 TIME_WAIT (SYN Flooding · 포트 고갈) | ✅ |
 | 17 | 2026-12-21 | ICMP · ping · traceroute와 IP TTL(홉 카운트) · 게임 핑 튐 구간 추적 | ✅ |
 | 18 | 2026-12-22 | MTU(최대 전송 단위) · 단편화(Fragmentation)와 MSS Clamping | ✅ |
+| 19 | 2026-12-23 | DHCP(IP 자동 할당) · DORA 4단계 · 임대 시간(Lease)과 고정 IP | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

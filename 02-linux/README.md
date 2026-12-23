@@ -56,8 +56,10 @@
 | `df` / `du` | 디스크 / 폴더 용량 | `df -h`, `du -sh *` |
 | `journalctl` | 시스템 로그 조회 | `journalctl -u nginx -f` |
 | `tail` | 로그 실시간 추적 | `tail -f access.log` |
-| `systemctl` | 서비스 관리 | `systemctl status nginx` |
+| `systemctl` | 서비스 관리 (지금 시작/정지 · 부팅 자동 실행) | `systemctl status nginx`, `systemctl start nginx`, `systemctl enable nginx` |
 | `apt` | 패키지 관리 (갱신·조회·설치·삭제) | `apt update`, `apt install -y pkg`, `apt autoremove -y` |
+| `ip addr` | 서버의 네트워크 인터페이스·IP 주소 확인 | `ip addr` |
+| `curl` | 터미널에서 웹서버에 HTTP 요청 보내 응답 확인 | `curl localhost` |
 
 > ⚠️ `rm -rf` 는 되돌릴 수 없습니다. 경로를 두 번 확인하는 습관부터.
 
@@ -954,3 +956,99 @@
 - **원인:** `other` 자리 하나에만 `x`가 있어도 `root`는 실행 가능하며(06강 규칙 재검증), 파일 안의 일반 텍스트 줄을 셸 명령어로 실행하려다 에러가 난 것.
 - **해결:** `/dev/null`이 `all.txt`를 지우는 게 아니라 `ls`의 에러 글자만 버리는 것이고, `all.txt`의 연두색은 `chmod 421`로 준 `x` 권한 표시임을 함께 확인.
 
+---
+
+### 2026-12-23 — 🐧 유랑인 리눅스 기초 8강 (서비스 다루기 · `systemctl`)
+
+- **강의 출처:** [유랑인 - 리눅스 기초 강의 08 | 서비스 다루기 | systemctl로 서비스 조작하기](https://youtu.be/15oMCzh16UE)
+- **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정, 홈 `/root` = `~`)
+- **진행 범위:** 08강 시청 + 영상 속 실습 완료 (복습 및 07강 숙제는 다음 실습으로 이월)
+
+#### 1. 핵심 개념 요약
+
+- **서비스(Service):** 언제 올지 모르는 요청을 받기 위해 백그라운드에서 계속 실행 중인 프로그램 (예: 웹서버 `nginx`, 원격 접속 `ssh`). 가게 뒤에서 24시간 대기하는 직원 같은 역할.
+- **`start`/`stop` vs `enable`/`disable`:**
+  - `start` / `stop`: **지금 당장** 켜고 끄기
+  - `enable` / `disable`: 다음 부팅 시 **자동으로** 켜질지 말지 설정
+- **배포판 차이 (Rocky Linux vs Ubuntu 24.04):**
+  - 패키지 관리자: `dnf` vs `apt`
+  - SSH 서비스 이름: `sshd` vs `ssh` (`ssh.socket` 기반 활성화로 `ssh.service`는 기본 `disabled; preset: enabled`, `TriggeredBy: ssh.socket`)
+  - 방화벽 서비스 이름: `firewalld` vs `ufw`
+  - `nginx` 설치 직후 상태: Rocky는 `dead`/`disabled`지만 Ubuntu는 `apt install nginx`만으로 자동 `enabled` + `active (running)` 적용
+
+#### 2. 새로운 명령어
+
+| 분류 | 명령어 | 설명 및 주요 옵션 | 사용 예시 |
+| :--- | :--- | :--- | :--- |
+| **서비스 목록** | `systemctl list-units -t service --all` | 비활성·실패 포함 전체 서비스 목록 조회 | `systemctl list-units -t service --all \| grep ssh` |
+| **상태 확인** | `systemctl status [서비스]` | 실행 여부(`Active`), 부팅 자동 실행(`enabled`/`disabled`), 최근 로그 확인 | `systemctl status ssh`, `systemctl status nginx` |
+| **시작 / 정지** | `systemctl start / stop [서비스]` | 서비스를 지금 즉시 시작하거나 정지 | `systemctl stop ssh`, `systemctl start nginx` |
+| **자동 실행** | `systemctl enable / disable [서비스]` | 부팅 시 자동 실행 설정 또는 해제 | `systemctl disable ssh` |
+| **IP 확인** | `ip addr` | 현재 서버의 네트워크 인터페이스와 IP 주소 확인 | `ip addr` |
+| **웹 응답 확인** | `curl [주소]` | 터미널에서 웹서버에 직접 HTTP 요청 보내기 | `curl localhost` |
+
+#### 3. 트러블슈팅
+
+##### ① `systemctl list-units -t service --all | grep ssd` — 오타인데 오류 미출력
+- **상황:** 일부러 `ssh` 대신 `ssd`로 오타를 냈는데 에러 없이 빈 화면만 나옴.
+- **원인:** `grep`은 서비스 존재 검사기가 아니라 **글자 거르는 체(필터)**라서, 일치하는 줄이 없으면 에러 대신 빈 결과를 돌려줌.
+- **해결:** 실제 존재 오류는 `systemctl status ssd`처럼 `systemctl`에 직접 서비스 이름을 넘겨야 확인 가능.
+
+##### ② `systemctl stop ssh` — 비밀번호 미요구 & `ssh.socket` 경고
+- **상황:** 영상과 달리 비밀번호 입력 창이 뜨지 않고, `Stopping 'ssh.service', but its triggering units are still active: ssh.socket` 메시지 출력.
+- **원인:** Killercoda는 최고 관리자(`root`) 계정이라 비밀번호 생략. 또한 Ubuntu 24.04는 초인종(`ssh.socket`)을 켜 둔 채 요청이 오면 직원(`ssh.service`)을 깨우는 소켓 활성화 방식을 씀.
+- **해결:** `root` 권한 특성 및 우분투 소켓 활성화 구조 확인.
+
+##### ③ `systemctl status ssh` — `disabled; preset: enabled` 표시
+- **상황:** 영상과 달리 `ssh.service`가 `disabled`로 보였지만 `Active: active (running)` 상태.
+- **원인:** Killercoda 오류가 아니라 Ubuntu 24.04 기본 방식 (`TriggeredBy: ssh.socket`). `preset: enabled`는 공장 기본 권장값 표시.
+- **해결:** `ssh.socket` 기반으로 동작함을 이해 (`systemctl status ssh.socket`으로 확인 가능).
+
+##### ④ `sudo reboot` 후 `Press ↵ to Reconnect` 화면 반복
+- **상황:** `sudo systemctl disable ssh` 후 `sudo reboot` 실행 시 브라우저 터미널 연결이 끊김.
+- **원인:** 서버가 재부팅되면서 브라우저 세션이 끊어졌고, 임시 클라우드 환경이라 Hyper-V 같은 별도 콘솔 화면이 없음.
+- **해결:** 새로고침 후에도 안 붙으면 탭을 닫고 Killercoda 우분투 페이지를 새로 열어 초기화.
+
+##### ⑤ `sudo apt install nginx -q -y` → `404 Not Found`
+- **상황:** 사지방 네트워크 차단처럼 보였으나 구버전 패키지(`7.21`)를 못 찾는 `404 Not Found` 에러 발생.
+- **원인:** 새로 열린 Killercoda 이미지의 `apt` 패키지 목록이 구버전이라(지난달 메뉴판) 저장소의 최신 버전과 불일치.
+- **해결:** `apt update && apt install -y nginx`로 목록을 먼저 갱신한 뒤 정상 설치 완료.
+
+##### ⑥ `systemctl stop firewalld` → `Unit firewalld.service not loaded`
+- **상황:** 방화벽 정지 명령이 실패하며 `Unit firewalld.service not loaded` 출력.
+- **원인:** "끄지 말라"는 차단이 아니라, Rocky용 이름(`firewalld`)이 우분투에 없기 때문.
+- **해결:** 우분투 기본 방화벽 이름은 `ufw`임을 확인. (실무에선 전체 방화벽을 끄지 않고 `ufw allow 80`처럼 필요한 포트만 개방)
+
+##### ⑦ `172.30.1.2` 브라우저 접속 불가
+- **상황:** `ufw`를 껐는데도 PC 브라우저에서 Killercoda IP(`172.30.1.2`)로 접속되지 않음.
+- **원인:** `172.30.1.2`는 클라우드 내부에서만 통하는 사설 IP(내선 번호)라서 외부 PC 브라우저에서는 도달 불가.
+- **해결:** 터미널 내부에서 `curl localhost`를 실행해 `Welcome to nginx!` 응답 정상 확인.
+
+---
+
+### 🔗 1~8강 겹치는 개념 · 명령어 한눈에 정리
+
+> 1~8강 일지에서 **여러 강의에 나뉘어 등장한 큰 개념**만 묶은 요약입니다. 세부 옵션·예시·트러블슈팅은 위 날짜별 일지에 그대로 둡니다.
+
+| 큰 축 | 한눈에 잡는 기준 | 겹친 강의 |
+| :--- | :--- | :--- |
+| **관리자 권한 (`root` vs 일반 계정 · `sudo`)** | Killercoda는 `root`라 `Permission denied`·비밀번호 요구가 거의 없다. 일반 계정은 `sudo`로 권한을 올리고, `su - ubuntu`로 계정 자체를 바꿔 볼 수 있다. `root`도 r/w는 우회하지만 `x`(실행)는 우회하지 못한다. | 2·3·6·8강 |
+| **배포판 차이 (Rocky vs Ubuntu 24.04)** | 패키지 관리자 `dnf` vs `apt`, SSH 서비스 이름 `sshd` vs `ssh`(Ubuntu는 `ssh.socket`이 깨우는 구조), 방화벽 `firewalld` vs `ufw`, `nginx` 설치 직후 상태(Rocky `dead`/`disabled` vs Ubuntu 자동 `enabled`+`active`). 강의(Rocky)와 실습(Ubuntu)이 다른 곳에서 차이가 난다. | 4·5·7·8강 |
+| **패키지 관리 (`apt`)** | `apt update`(목록 갱신) → `apt install`(설치) → `apt remove`(삭제) → `apt autoremove`(안 쓰는 자동 설치 패키지 정리). 목록을 먼저 갱신하지 않으면 `404 Not Found`, `-y`는 `[Y/n]` 확인 생략. | 4·8강 |
+| **필터·파이프·리다이렉션** | `grep`은 글자 거르는 체(일치하는 줄이 없으면 빈 결과 — 오타여도 에러 없음), `\|`는 왼쪽 `stdout`을 오른쪽 `stdin`으로 넘김, `>`/`>>`/`2>`는 결과를 파일로 보냄. `stderr`는 파이프를 타지 않는다. | 7·8강 |
+| **프로세스 vs 서비스 vs 로그** | `ps`/`top`은 **지금 떠 있는** 프로세스 보기, `systemctl`은 서비스를 켜고 끄고(`start`/`stop` = 지금, `enable`/`disable` = 부팅 시 자동) 상태·최근 로그를 본다(`status`). 그 밖의 로그는 `/var/log/syslog`·`journalctl`·`tail`로 직접 본다. | 7·8강 |
+| **네트워크 주소·방화벽·웹 응답** | `ip addr`로 내 서버 IP 확인(`172.30.1.2`는 내부용 사설 IP = 내선 번호), `curl localhost`로 서버 내부에서 HTTP 응답 확인. `ufw`/`firewalld`는 포트를 여닫는 방화벽(전체를 끄지 않고 `ufw allow 80`처럼 필요한 포트만 개방). | 8강 · 네트워크 [Day 1·3](../01-network/day01-04.md)·[Day 5](../01-network/day05.md)·[Day 19](../01-network/day19.md) |
+| **파일 권한 기본기** | `ls -al` 9칸 권한 읽기 → `chmod`(숫자 `644`/`750`/`600`, 기호 `u+rw`·`o-r`) → `-R`로 하위 일괄 → `chown`/`chgrp` 분리 변경. `Permission denied`는 계정 → 소유자/그룹 → 권한 칸 → 상위 폴더 순으로 점검. | 2·3·6강 |
+
+**같은 일, 어떤 도구를 쓰나**
+
+| 하고 싶은 일 | 도구 |
+| :--- | :--- |
+| 서비스 상태 확인 / 켜고 끄기 / 부팅 자동 실행 | `systemctl status` / `start`·`stop` / `enable`·`disable` |
+| 지금 실행 중인 프로세스 보기 | `ps -ef`, `ps aux`, `top` |
+| 로그 보기 | `systemctl status`의 최근 로그, `/var/log/syslog`, `journalctl`, `tail` |
+| 패키지 설치 전 목록 갱신 | `apt update` |
+| 서버 IP 확인 / 웹 응답 확인 | `ip addr` / `curl localhost` |
+| 포트 열기 | `ufw allow 80` (Rocky는 `firewalld`) |
+| 글자 거르기 / 출력 연결 | `grep`, `\|` |
+| 권한 변경 / 소유권 변경 | `chmod`, `chown`, `chgrp` |

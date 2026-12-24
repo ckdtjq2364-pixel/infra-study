@@ -1052,3 +1052,67 @@
 | 포트 열기 | `ufw allow 80` (Rocky는 `firewalld`) |
 | 글자 거르기 / 출력 연결 | `grep`, `\|` |
 | 권한 변경 / 소유권 변경 | `chmod`, `chown`, `chgrp` |
+
+### 2026-12-24 — 🐧 7강 마무리 숙제 + 8강 복습 실습 (`svc8_lab` · `systemctl`)
+
+- **실습 환경:** Killercoda Ubuntu 24.04 Playground (`root` 계정, 홈 `/root`)
+- **진행 범위:** 7강 마무리(미션 1-3, 오전 완료) + 8강 `systemctl` 실습(미션 4-7, 오후 새 환경에서 완료)
+
+#### 1. 핵심 개념 요약
+
+- **주석·빈 줄 제거 (`grep -v` 연쇄 파이프):** `grep -v ^#`로 주석 줄을 거른 뒤 파이프(`|`)를 한 번 더 걸어 `grep -v '^$'`로 빈 줄(시작 `^`과 끝 `$` 사이가 비어 있는 줄)까지 제거한다.
+- **리눅스 확장자·숨김 파일:** 리눅스는 `.tar.gz`처럼 확장자만 적은 것도 유효한 파일명으로 취급하며, 맨 앞이 점(`.`)으로 시작하면 숨김 파일이 되어 `ls -al`로만 보인다.
+- **`tar` 묶기(`c`) vs 풀기(`x`):** 새 묶음 파일 생성은 `c`, 해제는 `x`.
+- **`systemctl status` vs `curl localhost`:** `status`는 서비스 설명표(사원증)를 보여 주고, `curl localhost`는 80번 포트로 실제 HTTP 요청을 보내 `/var/www/html/index.nginx-debian.html` 기본 웹페이지 HTML을 받아온다.
+- **윈도우 vs 리눅스 설치 구조:** 윈도우는 한 폴더에 모으지만, 리눅스는 역할별로 분산 배치한다 (설정 `/etc`, 웹페이지 `/var/www/html`, 로그 `/var/log`).
+- **`active`와 `enabled`는 독립:** `stop`해도 `enabled`는 유지되고, `disable`해도 `active (running)`(같은 PID `22340`)은 유지된다. `enable`/`disable`은 `multi-user.target.wants/` 안의 심볼릭 링크를 생성·삭제하는 동작이다.
+
+#### 2. 새로운 명령어
+
+| 분류 | 명령어 | 설명 및 주요 옵션 | 사용 예시 |
+| :--- | :--- | :--- | :--- |
+| **빈 줄 제거** | `grep -v '^$'` | 시작(`^`)과 끝(`$`) 사이가 빈 줄을 제외 (따옴표 권장) | `grep -v ^# /etc/login.defs \| grep -v '^$' > svc8_lab/login_clear.txt` |
+| **방화벽 상태** | `ufw status` | 우분투 방화벽(`ufw`) 활성 여부 및 규칙 확인 | `ufw status`, `systemctl status ufw` |
+| **웹 파일 확인** | `cat [경로]` | 웹서버 기본 환영 HTML 파일 내용 확인 | `cat /var/www/html/index.nginx-debian.html` |
+
+> 중복되는 `tar` · `>` · `2>` · `2>&1` · `/dev/null` · `wc -l` · `systemctl` · `curl` · `apt` 명령어는 12-22, 12-23 일지 표 참고
+
+#### 3. 미션별 문제 & 진행 결과
+
+| 미션 | 문제 | 결과 / 상태 | 핵심 확인 내용 |
+| :--- | :--- | :--- | :--- |
+| **미션 1** | `/etc/sudo.conf`와 `/etc/login.defs`에서 `#` 주석 줄과 빈 줄을 제거하고, `/etc/login.defs` 결과를 `svc8_lab/` 안에 저장하기 | 🔧 트러블슈팅 ① | `/etc/sudo.conf`는 빈 결과 확인, `/etc/login.defs` → `svc8_lab/login_clear.txt`(809B) |
+| **미션 2** | 존재하는 경로 + 없는 경로를 조회해 정상·에러 결과를 각각 다른 파일로 분리 저장 (+ 선택: 합치기 / 버리기 / 줄 수 세기) | 🔧 트러블슈팅 ② | `out.txt`(11B), `err.txt`(60B), `all.txt`(71B), `2> /dev/null`, `cat /etc/hosts \| wc -l`(`11`), `cat /no_such_dir \| wc -l`(에러 출력 + `0`) |
+| **미션 3** | 1-2번 결과 파일들을 `.tar.gz`로 묶어 압축하고, 새 하위 폴더에서 풀어 원본과 크기 비교하기 | 🔧 트러블슈팅 ③ | 원본 합계 951B → `bundle.tar.gz` **668B**, `test_lab/` 압축 해제 후 4개 크기 동일 확인 |
+| **미션 4** | `nginx` 설치 여부 확인 후 없으면 설치하고, `nginx`와 우분투 `ssh` 서비스 상태 확인하기 (`ssh`는 건드리지 않기) | 🔧 트러블슈팅 ④ | `nginx` `1.24.0-2ubuntu7.23`(`enabled`, `active (running)`). `ssh`는 `disabled; preset: enabled`, `active (running)`, `TriggeredBy: ssh.socket` 확인만 |
+| **미션 5** | `nginx` 중지 전 → 중지 직후 → 재시작 후 내부 웹 응답을 먼저 예측하고 `curl localhost`로 확인하기 | 🔧 트러블슈팅 ⑤·⑥ | HTML → `Failed to connect` → HTML 복구. `/var/www/html/index.nginx-debian.html` 동일 확인 |
+| **미션 6** | `nginx` 부팅 자동 실행만 껐다 켜며 `active`와 `enabled`가 따로 움직이는지 확인하기 | 🔧 트러블슈팅 ⑤ | `disable` 시 `disabled` + `active (running)`(PID `22340`), `enable` 시 `enabled` 복구(심볼릭 링크 생성·삭제 확인) |
+| **미션 7** | 우분투 방화벽 상태만 확인(끄지 않기)하고 `nginx` 삭제 후 정리 확인하기 | ✅ 막힘없음 | `systemctl status ufw`(`enabled`, `active (exited)`), `ufw status`(`Status: inactive`), `apt remove nginx` 완료 (오후 새 환경이라 `svc8_lab` 없음) |
+
+#### 4. 트러블슈팅
+
+##### ① [미션 1] `scv8_lab` 오타 & `grep -v` 인자 누락·중복
+- **상황:** `mkdir scv8_lab` 오타, `grep -v ^# /etc/sudo.conf | grep -v`(패턴 누락), `| grep -v /etc/sudo.conf`(파이프 뒤에 파일명 중복).
+- **해결:** `mv scv8_lab svc8_lab` 수정, 파이프 뒤에는 파일명 없이 `grep -v ^$`(권장 `'^$'`)로 완성. (빈 줄 제거를 `sed`로 찾아본 것도 유효하지만, 배운 `grep` 파이프 재사용으로 해결)
+
+##### ② [미션 2] `dev/null` 앞 `/` 누락 & `wc -1` 오타
+- **상황:** `2> dev/null` 실패, `cat /etc/hosts wc -1`(파이프 누락 + 숫자 `1`).
+- **해결:** 절대경로 `2> /dev/null`, 파이프와 소문자 `l`로 `cat /etc/hosts | wc -l` (`11`).
+
+##### ③ [미션 3] `tar zcvf .tar.gz ...` 후 파일이 안 보임
+- **상황:** 압축은 성공했는데 `ls -l`에 아무것도 안 보임. (앞선 `tar zxvf`는 풀기 옵션 `x` 오사용)
+- **원인:** 파일명 없이 `.tar.gz`만 적어 맨 앞이 `.`인 **숨김 파일**로 생성됨.
+- **해결:** `ls -al`로 668B `.tar.gz` 확인 후 `mv .tar.gz bundle.tar.gz`로 변경.
+
+##### ④ [미션 4] `apt install nginx` → `404 Not Found` (구버전 `7.21`)
+- **상황:** 오후 새 Killercoda 환경에서 `nginx` 설치 시 `404 Not Found` 발생.
+- **원인:** 초기 패키지 목록이 구버전(지난달 메뉴판)이라 저장소의 최신 버전(`7.23`)과 불일치.
+- **해결:** `apt update`로 목록 갱신 후 `apt install -y nginx` 정상 설치.
+
+##### ⑤ [미션 5·6] `systeml` 오타 & `ls /var/www/html/` 내용 미출력
+- **상황:** `systeml enable nginx`(`command not found`), 웹 파일 확인 시 `ls`만 쳐서 파일명만 보임.
+- **해결:** `systemctl enable nginx`로 수정, 파일 내용은 `cat /var/www/html/index.nginx-debian.html`로 확인.
+
+##### ⑥ [미션 5] 예측 vs 실제 (`curl localhost`)
+- **예측:** `systemctl` 설명 문구(`A high performance web server...`) 출력, 중지 시 빈 화면.
+- **실제:** `Welcome to nginx!` HTML 응답, 중지 시 `curl: (7) Failed to connect to localhost port 80` 연결 실패 에러.

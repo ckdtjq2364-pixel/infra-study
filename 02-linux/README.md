@@ -1082,12 +1082,12 @@
 | 미션 | 문제 | 결과 / 상태 | 핵심 확인 내용 |
 | :--- | :--- | :--- | :--- |
 | **미션 1** | `/etc/sudo.conf`와 `/etc/login.defs`에서 `#` 주석 줄과 빈 줄을 제거하고, `/etc/login.defs` 결과를 `svc8_lab/` 안에 저장하기 | 🔧 트러블슈팅 ① | `/etc/sudo.conf`는 빈 결과 확인, `/etc/login.defs` → `svc8_lab/login_clear.txt`(809B) |
-| **미션 2** | 존재하는 경로 + 없는 경로를 조회해 정상·에러 결과를 각각 다른 파일로 분리 저장 (+ 선택: 합치기 / 버리기 / 줄 수 세기) | 🔧 트러블슈팅 ② | `out.txt`(11B), `err.txt`(60B), `all.txt`(71B), `2> /dev/null`, `cat /etc/hosts \| wc -l`(`11`), `cat /no_such_dir \| wc -l`(에러 출력 + `0`) |
+| **미션 2** | 존재하는 경로 + 없는 경로를 조회해 정상·에러 결과를 각각 다른 파일로 분리 저장 (+ 선택: 합치기 / 버리기 / 줄 수 세기) | 🔧 트러블슈팅 ② | `out.txt`, `err.txt`, `all.txt`, `2> /dev/null`, `cat /etc/hosts \| wc -l`, `cat /no_such_dir \| wc -l`(에러 출력 + `0`) |
 | **미션 3** | 1-2번 결과 파일들을 `.tar.gz`로 묶어 압축하고, 새 하위 폴더에서 풀어 원본과 크기 비교하기 | 🔧 트러블슈팅 ③ | 원본 합계 951B → `bundle.tar.gz` **668B**, `test_lab/` 압축 해제 후 4개 크기 동일 확인 |
 | **미션 4** | `nginx` 설치 여부 확인 후 없으면 설치하고, `nginx`와 우분투 `ssh` 서비스 상태 확인하기 (`ssh`는 건드리지 않기) | 🔧 트러블슈팅 ④ | `nginx` `1.24.0-2ubuntu7.23`(`enabled`, `active (running)`). `ssh`는 `disabled; preset: enabled`, `active (running)`, `TriggeredBy: ssh.socket` 확인만 |
 | **미션 5** | `nginx` 중지 전 → 중지 직후 → 재시작 후 내부 웹 응답을 먼저 예측하고 `curl localhost`로 확인하기 | 🔧 트러블슈팅 ⑤·⑥ | HTML → `Failed to connect` → HTML 복구. `/var/www/html/index.nginx-debian.html` 동일 확인 |
-| **미션 6** | `nginx` 부팅 자동 실행만 껐다 켜며 `active`와 `enabled`가 따로 움직이는지 확인하기 | 🔧 트러블슈팅 ⑤ | `disable` 시 `disabled` + `active (running)`(PID `22340`), `enable` 시 `enabled` 복구(심볼릭 링크 생성·삭제 확인) |
-| **미션 7** | 우분투 방화벽 상태만 확인(끄지 않기)하고 `nginx` 삭제 후 정리 확인하기 | ✅ 막힘없음 | `systemctl status ufw`(`enabled`, `active (exited)`), `ufw status`(`Status: inactive`), `apt remove nginx` 완료 (오후 새 환경이라 `svc8_lab` 없음) |
+| **미션 6** | `nginx` 부팅 자동 실행만 껐다 켜며 `active`와 `enabled`가 따로 움직이는지 확인하기 | 🔧 트러블슈팅 ⑤ | `disable` 시 `disabled` + `active (running), `enable` 시 `enabled` 복구(심볼릭 링크 생성·삭제 확인) |
+| **미션 7** | 우분투 방화벽 상태만 확인(끄지 않기)하고 `nginx` 삭제 후 정리 확인하기 | ✅ 막힘없음 | `systemctl status ufw`(`enabled`, `active (exited)`), `ufw status`(`Status: inactive`), `apt remove nginx` 완료 |
 
 #### 4. 트러블슈팅
 

@@ -52,6 +52,7 @@ infra-study/
 - `01-network/day19.md` — Day 19 학습 요약 (DHCP · DORA 4단계 · 임대 시간(Lease)과 고정 IP)
 - `01-network/day20.md` — Day 20 학습 요약 (대칭키 vs 비대칭키(공개키·개인키) · 해시(Hash))
 - `01-network/day21.md` — Day 21 학습 요약 (SSL/TLS 인증서 · CA(인증기관) · 체인과 Let's Encrypt 자동 갱신 · PKI · 만료 장애)
+- `01-network/day22.md` — Day 22 학습 요약 (SSH 원리 · 공개키 인증 · 로컬 포트포워딩(`ssh -L`) 터널링 · sshd 하드닝 · SSM Session Manager)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 누적 명령어 표 · 1~8강 핵심 통합표 · 강의별 일지 목차
 - `02-linux/error-guide.md` — 터미널 영어 에러 메시지 읽는 3초 요령 · 자주 만나는 에러 사전 · 실제 예시
 - `02-linux/01-basic.md` — 유랑인 2강 파일과 디렉터리 (2026-12-08 ~ 12-12)
@@ -100,6 +101,7 @@ infra-study/
 | 19 | 2026-12-23 | DHCP(IP 자동 할당) · DORA 4단계 · 임대 시간(Lease)과 고정 IP | ✅ |
 | 20 | 2026-12-24 | 대칭키 vs 비대칭키(공개키·개인키) · 해시(Hash) | ✅ |
 | 21 | 2026-12-25 | SSL/TLS 인증서 · CA(인증기관) · 체인과 Let's Encrypt 자동 갱신 (PKI · 만료 장애) | ✅ |
+| 22 | 2026-12-26 | SSH 원리 · 공개키 인증 · 로컬 포트포워딩(`ssh -L`) 터널링 · sshd 하드닝과 SSM Session Manager | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

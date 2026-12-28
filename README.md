@@ -54,6 +54,7 @@ infra-study/
 - `01-network/day21.md` — Day 21 학습 요약 (SSL/TLS 인증서 · CA(인증기관) · 체인과 Let's Encrypt 자동 갱신 · PKI · 만료 장애)
 - `01-network/day22.md` — Day 22 학습 요약 (SSH 원리 · 공개키 인증 · 로컬 포트포워딩(`ssh -L`) 터널링 · sshd 하드닝 · SSM Session Manager)
 - `01-network/day23.md` — Day 23 학습 요약 (HTTP 폴링(Polling) vs WebSocket · 실시간 양방향 통신과 게임 로비·채팅)
+- `01-network/day24.md` — Day 24 학습 요약 (쿠키(Cookie) vs 세션(Session) vs JWT · 게임 로그인 인증과 서버 확장성)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 누적 명령어 표 · 1~8강 핵심 통합표 · 강의별 일지 목차
 - `02-linux/error-guide.md` — 터미널 영어 에러 메시지 읽는 3초 요령 · 자주 만나는 에러 사전 · 실제 예시
 - `02-linux/01-basic.md` — 유랑인 2강 파일과 디렉터리 (2026-12-08 ~ 12-12)
@@ -104,6 +105,7 @@ infra-study/
 | 21 | 2026-12-25 | SSL/TLS 인증서 · CA(인증기관) · 체인과 Let's Encrypt 자동 갱신 (PKI · 만료 장애) | ✅ |
 | 22 | 2026-12-26 | SSH 원리 · 공개키 인증 · 로컬 포트포워딩(`ssh -L`) 터널링 · sshd 하드닝과 SSM Session Manager | ✅ |
 | 23 | 2026-12-27 | HTTP 폴링(Polling) vs WebSocket · 실시간 양방향 통신과 게임 로비·채팅 | ✅ |
+| 24 | 2026-12-28 | 쿠키(Cookie) vs 세션(Session) vs JWT · 게임 로그인 인증과 서버 확장성 | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

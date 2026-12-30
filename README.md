@@ -56,6 +56,7 @@ infra-study/
 - `01-network/day23.md` — Day 23 학습 요약 (HTTP 폴링(Polling) vs WebSocket · 실시간 양방향 통신과 게임 로비·채팅)
 - `01-network/day24.md` — Day 24 학습 요약 (쿠키(Cookie) vs 세션(Session) vs JWT · 게임 로그인 인증과 서버 확장성)
 - `01-network/day25.md` — Day 25 학습 요약 (BGP와 애니캐스트(Anycast) · 글로벌 게임 접속과 DDoS 분산)
+- `01-network/day26.md` — Day 26 학습 요약 (HTTP Keep-Alive와 커넥션 풀링(Connection Pooling) · 게임 서버 부하와 지연 줄이기)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 누적 명령어 표 · 1~8강 핵심 통합표 · 강의별 일지 목차
 - `02-linux/error-guide.md` — 터미널 영어 에러 메시지 읽는 3초 요령 · 자주 만나는 에러 사전 · 실제 예시
 - `02-linux/01-basic.md` — 유랑인 2강 파일과 디렉터리 (2026-12-08 ~ 12-12)
@@ -108,6 +109,7 @@ infra-study/
 | 23 | 2026-12-27 | HTTP 폴링(Polling) vs WebSocket · 실시간 양방향 통신과 게임 로비·채팅 | ✅ |
 | 24 | 2026-12-28 | 쿠키(Cookie) vs 세션(Session) vs JWT · 게임 로그인 인증과 서버 확장성 | ✅ |
 | 25 | 2026-12-29 | BGP와 애니캐스트(Anycast) · 글로벌 게임 접속과 DDoS 분산 | ✅ |
+| 26 | 2026-12-30 | HTTP Keep-Alive · 커넥션 풀링(Connection Pooling) · 게임 서버 부하와 지연 줄이기 | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

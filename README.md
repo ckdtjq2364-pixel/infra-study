@@ -58,6 +58,7 @@ infra-study/
 - `01-network/day25.md` — Day 25 학습 요약 (BGP와 애니캐스트(Anycast) · 글로벌 게임 접속과 DDoS 분산)
 - `01-network/day26.md` — Day 26 학습 요약 (HTTP Keep-Alive와 커넥션 풀링(Connection Pooling) · 게임 서버 부하와 지연 줄이기)
 - `01-network/day27.md` — Day 27 학습 요약 (HTTP/2 vs HTTP/3(QUIC) · HOL 블로킹과 모바일 게임 네트워크 전환)
+- `01-network/day28.md` — Day 28 학습 요약 (SOP(동일 출처 정책)와 CORS(교차 출처 리소스 공유) · 게임 웹 상점·API 보안)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 누적 명령어 표 · 1~8강 핵심 통합표 · 강의별 일지 목차
 - `02-linux/error-guide.md` — 터미널 영어 에러 메시지 읽는 3초 요령 · 자주 만나는 에러 사전 · 실제 예시
 - `02-linux/01-basic.md` — 유랑인 2강 파일과 디렉터리 (2026-12-08 ~ 12-12)
@@ -112,6 +113,7 @@ infra-study/
 | 25 | 2026-12-29 | BGP와 애니캐스트(Anycast) · 글로벌 게임 접속과 DDoS 분산 | ✅ |
 | 26 | 2026-12-30 | HTTP Keep-Alive · 커넥션 풀링(Connection Pooling) · 게임 서버 부하와 지연 줄이기 | ✅ |
 | 27 | 2026-12-31 | HTTP/2 vs HTTP/3(QUIC) · HOL 블로킹과 모바일 게임 네트워크 전환 | ✅ |
+| 28 | 2027-01-01 | SOP(동일 출처 정책)와 CORS(교차 출처 리소스 공유) · 게임 웹 상점·API 보안 | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

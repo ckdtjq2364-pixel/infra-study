@@ -59,6 +59,7 @@ infra-study/
 - `01-network/day26.md` — Day 26 학습 요약 (HTTP Keep-Alive와 커넥션 풀링(Connection Pooling) · 게임 서버 부하와 지연 줄이기)
 - `01-network/day27.md` — Day 27 학습 요약 (HTTP/2 vs HTTP/3(QUIC) · HOL 블로킹과 모바일 게임 네트워크 전환)
 - `01-network/day28.md` — Day 28 학습 요약 (SOP(동일 출처 정책)와 CORS(교차 출처 리소스 공유) · 게임 웹 상점·API 보안)
+- `01-network/day29.md` — Day 29 학습 요약 (헬스 체크(Liveness vs Readiness) · 서킷 브레이커 · 그레이스풀 셧다운 · 게임 서버 무중단 배포와 장애 격리)
 - `02-linux/README.md` — 리눅스 기초 치트시트 · 누적 명령어 표 · 1~8강 핵심 통합표 · 월별 일지 목차
 - `02-linux/error-guide.md` — 터미널 영어 에러 메시지 읽는 3초 요령 · 자주 만나는 에러 사전 · 실제 예시
 - `02-linux/2026-12/01-basic.md` — 유랑인 2강 파일과 디렉터리 (2026-12-08 ~ 12-12)
@@ -116,6 +117,7 @@ infra-study/
 | 26 | 2026-12-30 | HTTP Keep-Alive · 커넥션 풀링(Connection Pooling) · 게임 서버 부하와 지연 줄이기 | ✅ |
 | 27 | 2026-12-31 | HTTP/2 vs HTTP/3(QUIC) · HOL 블로킹과 모바일 게임 네트워크 전환 | ✅ |
 | 28 | 2027-01-01 | SOP(동일 출처 정책)와 CORS(교차 출처 리소스 공유) · 게임 웹 상점·API 보안 | ✅ |
+| 29 | 2027-01-02 | 헬스 체크(Liveness vs Readiness) · 서킷 브레이커 · 그레이스풀 셧다운 · 게임 서버 무중단 배포와 장애 격리 | ✅ |
 
 ### 리눅스 실습 (02-linux)
 

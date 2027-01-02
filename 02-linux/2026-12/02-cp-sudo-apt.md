@@ -1,6 +1,6 @@
 # 리눅스 기초 · `cp`·`sudo`·패키지 관리 (유랑인 3·4강)
 
-> 🏠 [리눅스 README](README.md) · ← 이전: [2강 파일과 디렉터리](01-basic.md) · 다음 → [5강 `vi`/`vim` 편집기](03-vi-vim.md)
+> 🏠 [리눅스 README](../README.md) · ← 이전: [2강 파일과 디렉터리](01-basic.md) · 다음 → [5강 `vi`/`vim` 편집기](03-vi-vim.md)
 
 - **핵심 주제:** `cp` 다중 인자 규칙(맨 마지막이 목적지), `root` vs 일반 계정과 `sudo`, 패키지 관리 `apt`(목록 갱신·설치·삭제·`autoremove`), 링크 파일과 `cp -P`, `?` 패턴
 - **수록 일지:** 2026-12-12 ~ 2026-12-16 · 5편 (3강·4강 → 3·4강 복습 → 통합 복습 2회차)
@@ -19,9 +19,15 @@
 
 #### 2. 트러블슈팅
 
-- **`cp /etc/*.conf etc ./etc2` → `cannot stat 'etc'`:** 중간에 `etc`를 한 번 더 넣어 원본 파일로 인식됨. 불필요한 인자 빼고 `cp /etc/*.conf ./etc2`로 실행
-- **영상과 달리 `Permission denied` 미발생:** 영상은 일반 계정(`yurangin`)이라 읽기 권한 없는 파일에서 막히고 `sudo`를 쓰지만, 실습 환경은 `root`라 권한 제한이 걸리지 않음
-- **`ls -/etc2` → `invalid option -- '/'`:** `-` 뒤에 경로가 붙어 옵션으로 해석됨. `ls ~/etc2`처럼 `-` 없이 입력
+- **`cp /etc/*.conf etc ./etc2` → `cannot stat 'etc'`**
+  - **문제:** [3강 실습] 유랑인 3강을 따라 `/etc`의 `*.conf` 설정 파일을 `~/etc2`에 한 번에 복사하기
+  - **원인 · 해결:** 중간에 `etc`를 한 번 더 넣어 원본 파일로 인식됨. 불필요한 인자 빼고 `cp /etc/*.conf ./etc2`로 실행
+- **영상과 달리 `Permission denied` 미발생**
+  - **문제:** [3강 실습] 일반 계정이 `sudo`로 권한을 올려 시스템 파일을 복사하는 부분 따라 하기
+  - **원인 · 해결:** 영상은 일반 계정(`yurangin`)이라 읽기 권한 없는 파일에서 막히고 `sudo`를 쓰지만, 실습 환경은 `root`라 권한 제한이 걸리지 않음
+- **`ls -/etc2` → `invalid option -- '/'`**
+  - **문제:** [3강 실습] 복사해 둔 `~/etc2` 폴더의 내용 확인하기
+  - **원인 · 해결:** `-` 뒤에 경로가 붙어 옵션으로 해석됨. `ls ~/etc2`처럼 `-` 없이 입력
 
 ---
 
@@ -50,11 +56,18 @@
 
 #### 3. 트러블슈팅
 
-- **`WARNING: apt does not have a stable CLI interface...`:** 치명적 오류가 아니라 스크립트 자동화 시 출력 형식 변경 주의 안내 문구. 결과 목록이 나왔다면 정상 동작
-- **`apt info` 입력 시 `E: No packages found`:** 조회할 패키지 이름을 빠뜨려서 발생 (`apt info sudo`처럼 이름 지정)
-- **`apt update sudo` 입력 시 `E: The update command takes no arguments`:** `apt update`는 전체 목록 갱신 명령이라 패키지 인자를 받지 않음
-- **오타 및 명령어 실수:**
-  - `sudo remove nginx`: `apt` 누락으로 `remove` 명령어 미인식 (`sudo apt remove nginx`로 입력)
+- **`WARNING: apt does not have a stable CLI interface...`**
+  - **문제:** [4강 실습] 유랑인 4강을 따라 설치된 패키지 목록을 조회하기 (`apt list --installed | grep ...`)
+  - **원인 · 해결:** 치명적 오류가 아니라 스크립트 자동화 시 출력 형식 변경 주의 안내 문구. 결과 목록이 나왔다면 정상 동작
+- **`apt info` 입력 시 `E: No packages found`**
+  - **문제:** [4강 실습] 패키지 상세 정보 확인하기 (`apt info <패키지명>`)
+  - **원인 · 해결:** 조회할 패키지 이름을 빠뜨려서 발생 (`apt info sudo`처럼 이름 지정)
+- **`apt update sudo` 입력 시 `E: The update command takes no arguments`**
+  - **문제:** [4강 실습] 패키지 목록 최신화하기 (`apt update`)
+  - **원인 · 해결:** `apt update`는 전체 목록 갱신 명령이라 패키지 인자를 받지 않음
+- **오타 및 명령어 실수 — `sudo remove nginx`**
+  - **문제:** [4강 실습] 설치한 `nginx` 패키지 삭제하기 (`apt remove nginx`)
+  - **원인 · 해결:** `apt` 누락으로 `remove` 명령어 미인식 (`sudo apt remove nginx`로 입력)
 
 ---
 
@@ -83,22 +96,26 @@
 
 #### 3. 트러블슈팅
 
-##### ① `apt install`만 입력 — 아무 동작도 하지 않음
+##### ① [미션 3] `apt install`만 입력 — 아무 동작도 하지 않음
+- **문제:** 미션 3 — `apt` 목록을 갱신한 뒤 `tree` 패키지를 중간 확인 없이 설치하고 `tree conf_bak`으로 폴더 구조 출력하기
 - **상황:** `apt install`까지만 입력했더니 설치가 진행되지 않고 다음 프롬프트로 넘어감.
 - **원인:** 설치할 패키지 이름을 지정하지 않아 대상이 없음.
 - **해결:** `apt install tree`처럼 설치할 패키지명을 함께 입력.
 
-##### ② `apt installed` — `Invalid operation installed`
+##### ② [미션 3] `apt installed` — `Invalid operation installed`
+- **문제:** 미션 3 — `tree`가 이미 설치돼 있는지 파이프(`|`)와 검색 필터로 확인하기
 - **상황:** 설치된 패키지를 확인하려고 `apt installed`를 입력했더니 `E: Invalid operation installed` 에러 발생.
 - **원인:** `installed`는 `apt`의 하위 명령이 아니라서 하위 명령 자리에서 인식되지 않음.
 - **해결:** `apt install tree`로 정상 설치. 설치 여부 조회는 `--installed` 옵션을 쓰는 `apt list --installed \| grep tree`로 확인.
 
-##### ③ `ls -tree conf_bak/*.conf` — `invalid option -- 'e'`
+##### ③ [미션 3] `ls -tree conf_bak/*.conf` — `invalid option -- 'e'`
+- **문제:** 미션 3 — 설치한 `tree`로 `conf_bak` 폴더 구조 띄우기
 - **상황:** `ls -tree conf_bak/*.conf`를 입력했더니 `ls: invalid option -- 'e'` 에러 발생.
 - **원인:** `tree`를 `ls`의 옵션처럼 붙여서 `-t`, `-r`, `-e`, `-e`가 옵션 글자로 하나씩 해석됨.
 - **해결:** `tree`는 옵션이 아닌 독립 명령어이므로 `tree conf_bak`으로 실행해 정상 출력.
 
-##### ④ `tree` 삭제 후 남은 자동 설치 패키지 (`squashfs-tools`)
+##### ④ [미션 4] `tree` 삭제 후 남은 자동 설치 패키지 (`squashfs-tools`)
+- **문제:** 미션 4 — 설치한 `tree` 패키지를 제거하고 더 이상 쓰지 않는 남은 종속성 패키지까지 정리하기
 - **상황:** `apt remove -y tree`로 삭제한 뒤, 더 이상 필요 없는 자동 설치 패키지로 `squashfs-tools`가 남아 있다는 안내가 나옴.
 - **원인:** 패키지를 지워도 함께 설치된 종속성 패키지는 자동으로 지워지지 않음.
 - **해결:** `apt autoremove -y`로 잔여 자동 설치 패키지까지 정리.
@@ -136,15 +153,15 @@
 
 #### 4. 트러블슈팅 / 주의점
 
-| 겪은 일 | 원인 | 기억할 것 |
-|---|---|---|
-| `cp: -r not specified; omitting directory` | 디렉터리 복사에 `-r` 누락 | 디렉터리가 섞이면 `-r` |
-| `Not a directory` (`/etc/adduser.conf/apt/...`) | 원본 여러 개를 `/`로 이어 한 경로로 만듦 | `/`는 "안에 있는", 원본은 **공백**으로 구분 |
-| `/lab_backup`을 못 찾음 | 맨 앞 `/`가 루트 기준 절대경로가 됨 | 홈 기준이면 `lab_backup` (`/` 없이) |
-| `*s.conf`로 끝나는 파일만 복사됨 | `s`로 끝나는 이름만 매칭 | 중간·앞뒤 `s`까지 포함하려면 `*s*.conf` |
-| `autoremove` 대상으로 `squashfs-tools`가 뜸 | 방금 지운 `tree`와 직접 관계 있는지 **확인 필요** (환경에 원래 있던 자동 설치 패키지일 수 있음) | `y` 누르기 전에 제거 목록을 반드시 읽기 |
-| `apt autoremove tree`처럼 이름을 붙여 실행 | 기본형은 인자 없이 `apt autoremove` (이름을 붙일 때의 정확한 동작은 **확인 필요**) | 정리 명령은 기본형 확인 후 사용 |
-| `rm -rf lab_backup` 사용 | `-f`는 확인 없이 강제 삭제하는 새 옵션 | 폴더 하나 지우기엔 `rm -r`로 충분, 삭제 전 `pwd` 확인 |
+| 문제 | 겪은 일 | 원인 | 기억할 것 |
+|---|---|---|---|
+| **미션 1** · `/etc`의 파일 1개와 디렉터리 1개를 한 줄로 `lab_backup`에 복사하기 | `cp: -r not specified; omitting directory` | 디렉터리 복사에 `-r` 누락 | 디렉터리가 섞이면 `-r` |
+| **미션 1** · 같은 복사 (원본 두 개를 한 번에) | `Not a directory` (`/etc/adduser.conf/apt/...`) | 원본 여러 개를 `/`로 이어 한 경로로 만듦 | `/`는 "안에 있는", 원본은 **공백**으로 구분 |
+| **미션 1** · 홈에서 `ls -l lab_backup`으로 결과 확인하기 | `/lab_backup`을 못 찾음 | 맨 앞 `/`가 루트 기준 절대경로가 됨 | 홈 기준이면 `lab_backup` (`/` 없이) |
+| **미션 1** · `.conf`로 끝나면서 이름에 `s`가 들어가는 파일을 먼저 목록으로 확인하고 같은 패턴으로 복사하기 | `*s.conf`로 끝나는 파일만 복사됨 | `s`로 끝나는 이름만 매칭 | 중간·앞뒤 `s`까지 포함하려면 `*s*.conf` |
+| **미션 4** · `jq`를 삭제한 뒤 안 쓰는 종속성 정리 전에 지워질 목록 읽기 | `autoremove` 대상으로 `squashfs-tools`가 뜸 | 방금 지운 `tree`와 직접 관계 있는지 **확인 필요** (환경에 원래 있던 자동 설치 패키지일 수 있음) | `y` 누르기 전에 제거 목록을 반드시 읽기 |
+| **미션 4** · 안 쓰는 종속성 정리 실행하기 | `apt autoremove tree`처럼 이름을 붙여 실행 | 기본형은 인자 없이 `apt autoremove` (이름을 붙일 때의 정확한 동작은 **확인 필요**) | 정리 명령은 기본형 확인 후 사용 |
+| **미션 4** · 현재 위치를 확인한 뒤 `lab_backup`을 지우고 목록에서 확인하기 | `rm -rf lab_backup` 사용 | `-f`는 확인 없이 강제 삭제하는 새 옵션 | 폴더 하나 지우기엔 `rm -r`로 충분, 삭제 전 `pwd` 확인 |
 
 **관찰:** `cp /etc/*s*.conf`에 포함된 링크 파일(`resolv.conf`, `vconsole.conf`)은 에러 없이 복사됐고, 결과에는 화살표 없이 일반 파일로 보였다(링크 복사 옵션 차이는 추후 확인 필요). 종속성 정리 대상이 0개로 나오는 경우도 에러가 아니라 정상이다.
 
@@ -194,21 +211,21 @@
 
 1. **autoremove 검증:** `tree` 설치 → 삭제 → `apt autoremove` 기본형으로 제거 목록을 읽고 승인. 같은 목록(`squashfs-tools`)이 설치 출력에도 나온 것을 근거로 `tree`와 무관함을 확인. *(기본형 `autoremove`의 실제 출력은 이번 기록에 캡처 없음 → 확인 필요)*
 2. **`?` 패턴:** 목록(`ls -1 /etc/????.conf`)으로 먼저 `fuse.conf`, `host.conf`, `sudo.conf` 확인 → 같은 패턴 그대로 복사 → `ls -1`로 3개 확인.
-3. **링크 파일:** `/etc/resolv.conf`가 `/run/systemd/resolv/...`를 가리키는 링크임을 확인. 기본 `cp`는 801바이트 일반 파일(`link_test`), `cp -P`는 32바이트 링크(`link_test2`)로 비교.
+3. **링크 파일:** `/etc/resolv.conf`가 `/run/systemd/resolve/...`를 가리키는 링크임을 확인. 기본 `cp`는 801바이트 일반 파일(`link_test`), `cp -P`는 32바이트 링크(`link_test2`)로 비교.
 4. **정리:** `pwd`로 위치 확인 → `rm -r`로 폴더 삭제 → 이미 지운 폴더를 다시 삭제해 에러 확인 → `ls -al`로 정리 확인.
 
 #### 4. 트러블슈팅 / 주의점
 
-| 겪은 일 | 원인 | 기억할 것 |
-| :--- | :--- | :--- |
-| `RHEL.conf`를 4글자 파일로 예상 | 파일 이름을 추측하고 실제 목록을 확인하지 않음 | 예상은 `ls` 패턴 결과로 검증한다 |
-| `ls - l AAA` → `cannot access '-'` | `-`와 `l` 사이 띄어쓰기로 `-`가 파일 이름이 됨 | 옵션은 붙여 쓴다 (`-l`) |
-| `apt list --installed \| grep link`로 옵션을 찾으려 함 | 왼쪽이 `apt list`라 설치된 **패키지 이름**이 걸러짐 (`libnfnetlink0` 등) | `\|` 왼쪽을 `cp --help`로 바꿔야 옵션이 나온다 |
-| `cp list --help \| grep link` | 불필요한 인자 `list`가 끼었는데 `--help`가 먼저 처리돼 우연히 동작 | 이번엔 통과했지만 엉뚱한 인자를 끼우지 않는다 |
-| `-P`를 `-p`로 읽음 | 대소문자 구분 | 옵션도 대소문자가 의미를 바꾼다 |
-| 같은 폴더(`link_test`)에 `-P` 복사하면 비교 불가 | 같은 이름이면 덮어쓰기 | 비교 실험은 새 폴더에서 |
-| 이미 지운 `AAA`를 다시 `rm -r` → `No such file or directory` | 이미 삭제된 대상 | 의도한 에러. `rm: cannot remove 'AAA': No such file or directory`를 `명령어: 대상: 이유`로 끊어 읽는다 |
-| `home` 입력 → `Command not found` | `home`이라는 명령어는 없음 | 홈 이동은 `cd ~`, 추천 목록은 유사 이름일 뿐 |
+| 문제 | 겪은 일 | 원인 | 기억할 것 |
+| :--- | :--- | :--- | :--- |
+| **실습 2** · `ls -1 /etc/????.conf`로 이름이 정확히 4글자인 `.conf` 파일 확인하기 | `RHEL.conf`를 4글자 파일로 예상 | 파일 이름을 추측하고 실제 목록을 확인하지 않음 | 예상은 `ls` 패턴 결과로 검증한다 |
+| **실습 4** · 폴더를 지운 뒤 `ls`로 정리 상태 확인하기 | `ls - l AAA` → `cannot access '-'` | `-`와 `l` 사이 띄어쓰기로 `-`가 파일 이름이 됨 | 옵션은 붙여 쓴다 (`-l`) |
+| **실습 3** · `cp`의 링크 관련 옵션 찾기 (`--help \| grep`) | `apt list --installed \| grep link`로 옵션을 찾으려 함 | 왼쪽이 `apt list`라 설치된 **패키지 이름**이 걸러짐 (`libnfnetlink0` 등) | `\|` 왼쪽을 `cp --help`로 바꿔야 옵션이 나온다 |
+| **실습 3** · 같은 `cp` 링크 옵션 찾기 | `cp list --help \| grep link` | 불필요한 인자 `list`가 끼었는데 `--help`가 먼저 처리돼 우연히 동작 | 이번엔 통과했지만 엉뚱한 인자를 끼우지 않는다 |
+| **실습 3** · 링크를 따라가지 않고 링크 자체를 복사하는 옵션 확인하기 | `-P`를 `-p`로 읽음 | 대소문자 구분 | 옵션도 대소문자가 의미를 바꾼다 |
+| **실습 3** · 기본 `cp`와 `cp -P`의 복사 결과 비교하기 | 같은 폴더(`link_test`)에 `-P` 복사하면 비교 불가 | 같은 이름이면 덮어쓰기 | 비교 실험은 새 폴더에서 |
+| **실습 4** · 이미 지운 `AAA`를 다시 `rm -r` 해서 에러 확인하기 | `No such file or directory` | 이미 삭제된 대상 | 의도한 에러. `rm: cannot remove 'AAA': No such file or directory`를 `명령어: 대상: 이유`로 끊어 읽는다 |
+| **실습 4** · 홈으로 이동해 정리하기 | `home` 입력 → `Command not found` | `home`이라는 명령어는 없음 | 홈 이동은 `cd ~`, 추천 목록은 유사 이름일 뿐 |
 
 #### 5. 확인 완료 메모
 
@@ -221,4 +238,4 @@
 
 ---
 
-> 🏠 [리눅스 README 목차로 돌아가기](README.md)
+> 🏠 [리눅스 README 목차로 돌아가기](../README.md)

@@ -1,6 +1,6 @@
 # 리눅스 기초 · 소유권과 허가권 (유랑인 6강)
 
-> 🏠 [리눅스 README](README.md) · ← 이전: [5강 `vi`/`vim` 편집기](03-vi-vim.md) · 다음 → [7강 표준 입출력·파이프](05-io-pipe.md)
+> 🏠 [리눅스 README](../README.md) · ← 이전: [5강 `vi`/`vim` 편집기](03-vi-vim.md) · 다음 → [7강 표준 입출력·파이프](05-io-pipe.md)
 
 - **핵심 주제:** `ls -l` 9칸 권한 읽기, `chmod` 숫자(`644`·`750`·`600`)·기호(`u+x`·`o-r`·`-R`), `chown`/`chgrp` 분리 변경, `root` 권한 우회와 `Permission denied` 점검 순서
 - **수록 일지:** 2026-12-17 ~ 2026-12-20 · 4편 (6강 1회차 → 미션 3~4 완료 → 2회차 통합 → 심화 실습)
@@ -54,32 +54,38 @@
 
 #### 4. 트러블슈팅
 
-##### ① `root root`를 같은 개념으로 오해
+##### ① [미션 1] `root root`를 같은 개념으로 오해
+- **문제:** 미션 1 준비와 9칸 읽기 — `perm_lab`을 만들고 `ls -al perm_lab`으로 9칸 권한 읽기
 - **상황:** `ls -al`에서 소유자와 그룹이 `root root`로 같게 보여 둘을 같은 개념으로 이해했다.
 - **원인:** 앞은 **사용자(UID)**, 뒤는 **그룹(GID)**으로 서로 별개다. 계정을 만들 때 같은 이름의 개인 그룹이 자동 생성되어 글자만 같아 보일 뿐, 권한 칸은 따로 적용된다.
 - **해결:** 두 칸을 소유자/그룹으로 나눠 읽는다.
 
-##### ② `sudo alpha.txt chmod 400` — 인자 순서 오류
+##### ② [미션 2] `sudo alpha.txt chmod 400` — 인자 순서 오류
+- **문제:** 미션 2 권한 바꾸기 — `alpha.txt`를 `400`(소유자만 읽기)으로 바꾸기
 - **상황:** `sudo: alpha.txt: command not found` (`sudo alpha.txt chusr 400`, `sudo alpha.txt 400`도 같은 에러).
 - **원인:** `명령어 [권한] [파일]` 순서에서 파일명이 맨 앞에 와서 `alpha.txt`를 명령어로 인식했다.
 - **해결:** `chmod 400 alpha.txt` 순서로 입력한다. (Killercoda는 이미 `root`라 `sudo`는 생략 가능)
 
-##### ③ `sudo chmod u+r u+w beta.txt` — 기호 사이 공백 오류
+##### ③ [미션 2] `sudo chmod u+r u+w beta.txt` — 기호 사이 공백 오류
+- **문제:** 미션 2 권한 바꾸기 — `beta.txt`를 `000`으로 뺐다가 기호 표기법으로 소유자에게 `rw` 다시 주기
 - **상황:** `chmod: cannot access 'u+w': No such file or directory`.
 - **원인:** 기호 표기 사이에 공백을 두면 뒤의 `u+w`를 권한이 아니라 파일 이름으로 인식한다.
 - **해결:** `chmod u+rw beta.txt`처럼 **공백 없이** 붙여 쓴다.
 
-##### ④ 예측 교정 — `chmod 000 alpha.txt`인데 `cat alpha.txt`가 읽힘
+##### ④ [미션 2] 예측 교정 — `chmod 000 alpha.txt`인데 `cat alpha.txt`가 읽힘
+- **문제:** 미션 2 — `alpha.txt`를 `000`으로 둔 채 `cat alpha.txt`로 읽기가 되는지 확인하기 (`root`는 r/w를 우회하는지)
 - **상황:** 소유자도 `root`라 읽기가 막힐 것으로 예상했는데 `hi`가 그대로 출력됐다.
 - **원인:** `root`(UID 0)는 일반 파일의 r/w 권한 검사를 우회한다.
 - **해결:** r/w는 우회되지만 `x`는 우회되지 않는다 — 실행 권한은 ⑥ 참고.
 
-##### ⑤ 예측·개념 교정 — `echo "ok" > run.sh` vs `echo 'echo "ok"' > run.sh`, `./run.sh` vs `cat`
+##### ⑤ [미션 3] 예측·개념 교정 — `echo "ok" > run.sh` vs `echo 'echo "ok"' > run.sh`, `./run.sh` vs `cat`
+- **문제:** 미션 3 — `run.sh`에 실행할 명령(`echo "ok"`)을 넣어 `./run.sh`로 직접 실행해 보기
 - **상황:** 직접 실행과 `cat`을 혼동했고, 처음엔 파일에 `"ok"` 문자열만 넣었다.
 - **원인:** `cat`은 읽기(`r`), `./run.sh`는 실행(`x`)이다. 스크립트로 실행하려면 파일 안에 실제 명령어(`echo "ok"`)가 들어 있어야 한다.
 - **해결:** `echo 'echo "ok"' > run.sh`처럼 실제 명령어를 넣는다. (내용을 고쳐도 실행 권한이 없으면 ⑥ 에러는 그대로다)
 
-##### ⑥ `bash: ./run.sh: Permission denied` — `root`인데 실행 거부
+##### ⑥ [미션 3] `bash: ./run.sh: Permission denied` — `root`인데 실행 거부
+- **문제:** 미션 3 — 실행 권한(`x`) 없이 `./run.sh` 직접 실행해 보기
 - **상황:** `root` 계정임에도 `./run.sh` 실행이 거부됐다.
 - **원인:** r/w와 달리 실행 권한(`x`)이 하나도 없으면(`-rw-------`) `root`도 직접 실행이 막힌다.
 - **해결:** `chmod +x run.sh` 후 `./run.sh`를 실행한다. (12-18 일지에서 완료)
@@ -123,12 +129,12 @@
 
 #### 4. 트러블슈팅
 
-| 겪은 일 | 원인 | 기억할 것 |
-| :--- | :--- | :--- |
-| `tail -n 10 /etc/passwd`에 `root`·`nobody`가 안 보임 | 두 계정은 `/etc/passwd`의 더 위쪽 줄에 위치 | 끝 몇 줄에 없으면 `grep 계정 /etc/passwd`로 바로 찾는다 |
-| `gerp` 오타 후 `apt install \| grep root /etc/passwd` 입력 시 우연히 결과 출력 (`apy` 오타도 발생) | 에러 안내의 `apt install` 문구까지 같이 입력됐고, `grep`에 파일명을 직접 넘겨 앞 파이프(`\|`)가 무시됨 | 불필요한 앞 명령 없이 `grep root /etc/passwd`처럼 단독 입력 |
-| `chgrp -R py perm_lab` · `chgrp -R ubuntu perm_lab` · `chgrp -R ubuntn .` 에러 (`invalid group` / `No such file or directory`) | 없는 그룹명·오타(`py`, `ubuntn`)와 이미 `~/perm_lab` 안인데 `perm_lab`을 다시 지정 | 그룹명 철자를 확인하고 현재 폴더 안에서는 `.`으로 지정 (`chgrp -R ubuntu .`) |
-| `rm -r .`(`refusing to remove '.'`) / `rm -r perm_lab` 실패 및 `nobody` 소유 파일 삭제 예측 교정 | 현재 폴더 내부에서는 자기 자신을 지울 수 없고, 파일 삭제는 부모 폴더 쓰기 권한 + `root` 권한으로 결정됨 | `pwd`로 위치 확인 → `cd ~`로 나온 뒤 `rm -r perm_lab` |
+| 문제 | 겪은 일 | 원인 | 기억할 것 |
+| :--- | :--- | :--- | :--- |
+| **미션 4** · `/etc/passwd`에서 `root`·`nobody`의 UID/GID 확인하기 | `tail -n 10 /etc/passwd`에 `root`·`nobody`가 안 보임 | 두 계정은 `/etc/passwd`의 더 위쪽 줄에 위치 | 끝 몇 줄에 없으면 `grep 계정 /etc/passwd`로 바로 찾는다 |
+| **미션 4** · `/etc/passwd`에서 `root` 계정 줄 찾기 (`grep root /etc/passwd`) | `gerp` 오타 후 `apt install \| grep root /etc/passwd` 입력 시 우연히 결과 출력 (`apy` 오타도 발생) | 에러 안내의 `apt install` 문구까지 같이 입력됐고, `grep`에 파일명을 직접 넘겨 앞 파이프(`\|`)가 무시됨 | 불필요한 앞 명령 없이 `grep root /etc/passwd`처럼 단독 입력 |
+| **미션 4** · `perm_lab`과 하위 전체(`sub/run.sh`)의 소유 그룹을 `ubuntu`로 한꺼번에 바꾸기 | `chgrp -R py perm_lab` · `chgrp -R ubuntu perm_lab` · `chgrp -R ubuntn .` 에러 (`invalid group` / `No such file or directory`) | 없는 그룹명·오타(`py`, `ubuntn`)와 이미 `~/perm_lab` 안인데 `perm_lab`을 다시 지정 | 그룹명 철자를 확인하고 현재 폴더 안에서는 `.`으로 지정 (`chgrp -R ubuntu .`) |
+| **미션 4** · `nobody` 소유 파일까지 지워지도록 `perm_lab` 정리하기 | `rm -r .`(`refusing to remove '.'`) / `rm -r perm_lab` 실패 및 `nobody` 소유 파일 삭제 예측 교정 | 현재 폴더 내부에서는 자기 자신을 지울 수 없고, 파일 삭제는 부모 폴더 쓰기 권한 + `root` 권한으로 결정됨 | `pwd`로 위치 확인 → `cd ~`로 나온 뒤 `rm -r perm_lab` |
 
 #### 5. 오늘의 한 줄 정리
 
@@ -191,12 +197,12 @@
 
 #### 4. 트러블슈팅
 
-| 겪은 일 | 원인 | 기억할 것 |
-| :--- | :--- | :--- |
-| `chmod 622 app.conf` 오입력 → 그룹·기타에 `w`가 들어가고 이어 `611`로 꼬임 | 숫자 한 자리를 잘못 쳐 그룹·그 외에 쓰기 권한이 열림 | `chmod 644 app.conf`로 재설정 복구 — 변경 직후 `ls -al` 9칸으로 의도한 값인지 바로 확인 |
-| `./depoly.sh: line 1: hi: command not found` | `echo "hi" > depoly.sh`로 파일에 `echo` 명령어가 빠지고 `hi`만 들어감 | `echo 'echo "hi"' > depoly.sh`로 수정, 오타 잔여 파일 `depoiy.sh` 삭제 — 스크립트에는 실행할 명령어 전체를 넣는다 |
-| `chmod: missing operand after '400'` (`chmod 400 > config.env`) | `>` 리다이렉션이 뒤의 `config.env`를 가로채 파일 인자가 비어 권한 미변경 | `chmod 400 config.env`로 분리 실행 — `>` 앞에는 명령어 인자를 다 써야 한다 |
-| `logs` 외부에 파일 생성(`touch ./logs a.log b.log`) / `grep` 앞 파이프라인 `apt` 경고 | `touch`는 파일만 만들 뿐 폴더로 옮기지 않아 `sec_lab` 직하위에 `a.log`·`b.log` 생성 / `grep` 앞 파이프라인 명령이 `apt` 경고 출력 | 외부 `a.log`, `b.log` 삭제 후 `logs/` 내부로 이동, `/etc/passwd` 조회는 `grep` 단독 사용(`grep ubuntu /etc/passwd`)으로 정리 |
+| 문제 | 겪은 일 | 원인 | 기억할 것 |
+| :--- | :--- | :--- | :--- |
+| **미션 1** · `app.conf`를 소유자 `rw-`, 그룹·그 외 `r--`(`644`)로 설정하기 | `chmod 622 app.conf` 오입력 → 그룹·기타에 `w`가 들어가고 이어 `611`로 꼬임 | 숫자 한 자리를 잘못 쳐 그룹·그 외에 쓰기 권한이 열림 | `chmod 644 app.conf`로 재설정 복구 — 변경 직후 `ls -al` 9칸으로 의도한 값인지 바로 확인 |
+| **미션 1** · `deploy.sh`(`750`)에 `echo` 한 줄을 넣고 `./deploy.sh`로 직접 실행해 `hi` 확인하기 | `./depoly.sh: line 1: hi: command not found` | `echo "hi" > depoly.sh`로 파일에 `echo` 명령어가 빠지고 `hi`만 들어감 | `echo 'echo "hi"' > depoly.sh`로 수정, 오타 잔여 파일 `depoiy.sh` 삭제 — 스크립트에는 실행할 명령어 전체를 넣는다 |
+| **미션 2** · `config.env`를 `400`으로 둔 뒤 `root`가 덮어쓰기 되는지 확인하기 | `chmod: missing operand after '400'` (`chmod 400 > config.env`) | `>` 리다이렉션이 뒤의 `config.env`를 가로채 파일 인자가 비어 권한 미변경 | `chmod 400 config.env`로 분리 실행 — `>` 앞에는 명령어 인자를 다 써야 한다 |
+| **미션 3** · `logs/a.log`, `logs/b.log`를 만들고 `logs` 하위 전체에 그룹 쓰기 권한 주기 · `/etc/passwd`에서 `ubuntu`·`daemon` UID/GID 확인하기 | `logs` 외부에 파일 생성(`touch ./logs a.log b.log`) / `grep` 앞 파이프라인 `apt` 경고 | `touch`는 파일만 만들 뿐 폴더로 옮기지 않아 `sec_lab` 직하위에 `a.log`·`b.log` 생성 / `grep` 앞 파이프라인 명령이 `apt` 경고 출력 | 외부 `a.log`, `b.log` 삭제 후 `logs/` 내부로 이동, `/etc/passwd` 조회는 `grep` 단독 사용(`grep ubuntu /etc/passwd`)으로 정리 |
 
 #### 5. 오늘의 한 줄 정리
 
@@ -239,7 +245,7 @@
 
 > 중복되는 `chmod` · `chown` · `chgrp` · `chgrp -R` · `grep [계정] /etc/passwd` · `rm -r` · `ls -al` 등은 12-17 · 12-18 1·2회차 표 참고
 
-#### 3. 미션별 진행 요약 & 트러블슈팅
+#### 3. 미션별 진행 요약
 
 **미션 1~2 (`perm_r2` 구성 및 `root` 우회) — 완료**
 - `note.txt` `000` 상태에서 읽기/덮어쓰기 확인.
@@ -254,15 +260,22 @@
 - `perm_r2` 안에서 `chgrp -R daemon perm_r2`가 실패한 건 현재 경로 기준 `./`로 수정해 통과.
 - `rm -rf perm_r2`, `rm -f /tmp/note_t.txt` 후 `ls -al ~` 및 `ls -al /tmp`로 잔재 확인 완료.
 
-**트러블슈팅 한 줄 요약**
-- `chmod u+rx | u-w`는 파이프 대신 쉼표(`,`)로 조합한다.
-- `su -` 후엔 `~` 변경을 의식해 절대경로로 대조한다.
-- 내부 대상 지정 시엔 `./`를 사용한다.
+#### 4. 트러블슈팅
 
-#### 4. 오늘의 한 줄 정리
+| 문제 | 겪은 일 | 원인 · 해결 · 기억할 것 |
+| :--- | :--- | :--- |
+| **미션 1~2** · `perm_r2`에서 `note.txt`를 `000`으로 두고 읽기·덮어쓰기 확인하기 | `chomd` 오타, `u-rx`로 권한이 비어 버림 | `chmod`·`u+r`/`u+x`로 복구 |
+| **미션 1~2** · `cd ~`로 옮긴 뒤 `>` 테스트하기 | `/root/note.txt`가 따로 생김 | 홈에서 만든 파일은 확인 후 정리 |
+| **미션 3 & 히든미션** · `su - ubuntu`로 일반 계정 전환하고 `/tmp/note_t.txt`·`/root/perm_r2/note.txt` 차단 확인하기 | `uduntu` 오타로 전환이 한 번 실패 | 계정 이름을 확인하고 `su - ubuntu`로 다시 입력 |
+| **미션 4** · `perm_r2`와 하위 파일의 그룹을 `daemon`으로 일괄 변경하기 | `chgrp -R daemon perm_r2`가 실패 (이미 `perm_r2` 안) | 현재 경로 기준 `./`로 지정 (`chgrp -R daemon ./`) |
+| **미션 1~2** · 권한 여러 개를 한 번에 바꾸기 (`u-w,u+x` ≡ `u=rx`) | `chmod u+rx \| u-w`처럼 파이프로 씀 | 파이프가 아니라 쉼표(`,`)로 조합 (`chmod u-w,u+x note.txt`) |
+| **미션 3** · `su - ubuntu` 전환 뒤 경로 확인하기 | `~`가 `/root`에서 `/home/ubuntu`로 바뀜 | `su -` 후엔 `~` 변경을 의식해 절대경로로 대조 |
+| **미션 4** · `perm_r2` 내부 파일·폴더를 대상으로 지정하기 | 경로를 다시 적으면 못 찾음 | 내부 대상 지정 시엔 `./` 사용 |
+
+#### 5. 오늘의 한 줄 정리
 
 > `+`/`-`는 기존 권한을 유지한 채 증감하고 `=`는 덮어쓰며, `Permission denied`는 계정 → 소유자·그룹 → 9칸 `rwx` 비트 → 상위 디렉터리 통과(`x`) 권한 순으로 확인한다.
 
 ---
 
-> 🏠 [리눅스 README 목차로 돌아가기](README.md)
+> 🏠 [리눅스 README 목차로 돌아가기](../README.md)

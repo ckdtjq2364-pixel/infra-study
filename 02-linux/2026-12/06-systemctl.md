@@ -1,6 +1,6 @@
 # 리눅스 기초 · 서비스·`systemctl` (유랑인 8강)
 
-> 🏠 [리눅스 README](../README.md) · ← 이전: [7강 표준 입출력·파이프](05-io-pipe.md) · 다음 → [2027년 1월 일지](../2027-01/README.md)
+> 🏠 [리눅스 README](../README.md) · ← 이전: [7강 표준 입출력·파이프](05-io-pipe.md) · 다음 → [2027년 1월 · 2~8강 총복습](../2027-01/01-review-2to8.md)
 
 - **핵심 주제:** 서비스와 `systemctl`(`start`/`stop` = 지금, `enable`/`disable` = 부팅 시 자동), `ssh`/`ssh.socket`, `nginx` 설치·제거, `ip addr`·`curl localhost`·`ufw status`
 - **수록 일지:** 2026-12-23 ~ 2026-12-24 · 2편 (8강 시청·실습 → 7강 마무리 숙제 + 8강 복습 실습 `svc8_lab`)

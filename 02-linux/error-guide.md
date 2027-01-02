@@ -121,6 +121,8 @@ Ubuntu 패키지 관리에서 자주 나오는 세 가지입니다.
 | `ls: invalid option -- 'e'` | 명령어 `ls` / 옵션 글자 `e` / 이유 **그런 옵션 없음** | `-tree`를 붙인 게 원인 → `tree conf_bak`처럼 독립 명령어로 실행 |
 | `ecgo: command not found` | 명령어 `ecgo` / 이유 **그런 명령어 없음** | `echo` 오타 → 에러의 "did you mean" 확인 후 다시 입력 |
 | `ls: cannot access '/app/logs': No such file or directory` | 명령어 `ls` / 대상 `/app/logs` / 이유 **없음** | 맨 앞 `/`가 루트 기준이 된 것 → 실제 위치 `/root/app/logs`로 수정 |
+| `E: Unable to locate package ngnix` | 명령어 `apt` / 패키지 이름 `ngnix` / 이유 **패키지를 못 찾음** | `nginx` 오타 → `apt install nginx`로 이름을 바로잡아 설치 |
+| `rm: cannot remove 'lcs1,': No such file or directory` | 명령어 `rm` / 대상 `lcs1,` / 이유 **그런 파일 없음** | `lsc1` 오타에 쉼표(`,`)가 파일명 일부로 붙음 → `ls`로 실제 생긴 이름을 확인 |
 
 ---
 
